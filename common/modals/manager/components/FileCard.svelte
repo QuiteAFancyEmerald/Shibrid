@@ -1,6 +1,6 @@
 <script context='module'>
     import { mediaCache } from '@/modules/cache.js'
-    import { click, hoverExit, blurExit } from '@/modules/lib/click.js'
+    import { click, hoverExit } from '@/modules/lib/click.js'
     import { SquarePen, SquareCheckBig, Play } from 'lucide-svelte'
     import { createListener, isValidNumber } from '@/modules/util.js'
     import { setTorrentMedia } from '@/modules/torrent.js'
@@ -71,7 +71,7 @@
     }
 </script>
 
-<div class='file-item shadow-lg position-relative d-flex align-items-center mx-20 my-5 p-5 scale {$$restProps.class}' class:pointer={!playing} role='button' tabindex='0' title={file?.name} use:blurExit={ () => { if (prompt) setTimeout(() => { prompt = false }) }} use:hoverExit={() => { if (prompt) setTimeout(() => { prompt = false }) }} use:click={() => { if (!behind || prompt || (!playing && !file?.media?.media)) { prompt = false; if (!playing) { modal.close(modal.FILE_MANAGER); playFile(file) } } else if (!playing) { prompt = true } } } class:not-reactive={!$reactive || playing} class:behind={(behind && !notWatching)} class:current={!behind && !notWatching && !repeating} class:repeating={!behind && !notWatching && repeating} class:not-watching={notWatching} class:completed={completed}>
+<div class='file-item shadow-lg position-relative d-flex align-items-center mx-20 my-5 p-5 scale {$$restProps.class}' class:pointer={!playing} role='button' tabindex='0' title={file?.name} use:hoverExit={() => { if (prompt) setTimeout(() => { prompt = false }) }} use:click={() => { if (!behind || prompt || (!playing && !file?.media?.media)) { prompt = false; if (!playing) { modal.close(modal.FILE_MANAGER); playFile(file) } } else if (!playing) { prompt = true } } } class:not-reactive={!$reactive || playing} class:behind={(behind && !notWatching)} class:current={!behind && !notWatching && !repeating} class:repeating={!behind && !notWatching && repeating} class:not-watching={notWatching} class:completed={completed}>
     <div class='position-absolute top-0 left-0 w-full h-full'>
         <SmartImage class='img-cover w-full h-full' images={[file?.media?.media?.bannerImage]} style='border-radius: .75rem;'/>
         <div class='position-absolute rounded-5 opacity-transition-hack' style='background: var(--notification-card-gradient)' />

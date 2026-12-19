@@ -30,4 +30,4 @@ pnpm exec electron-builder --linux AppImage \
 # 5) Health check: the produced .node modules must show no prebuild references.
 echo "Tuned native modules:"
 find dist -name '*.node' -path '*linux*' >/dev/null 2>&1 || true
-echo "Done → dist/linux-shibrid-$(node -p "require('./package.json').version")-cachyos-x64.AppImage"
+echo "Done → dist/linux-shibrid-v$(node -p "require('./package.json').version")-cachyos-x64.AppImage"

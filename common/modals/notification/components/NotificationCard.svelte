@@ -9,7 +9,7 @@
 </script>
 <script>
   import { localNotifications } from '@/modules/notification/manager.js'
-  import { click, hoverExit, blurExit } from '@/modules/lib/click.js'
+  import { click, hoverExit } from '@/modules/lib/click.js'
   import { getFlags } from '@/modules/notification/util.js'
   import { loadedTorrent, completedTorrents, seedingTorrents, stagingTorrents, findTorrents } from '@/modules/torrent.js'
 
@@ -83,7 +83,6 @@
     class:announcement={announcement}
     class:not-reactive={!$reactive}
     class:mt-15={index === 0}
-    use:blurExit={dismissPrompt}
     use:hoverExit={dismissPrompt}
     use:click={handleCardClick}
     on:contextmenu|preventDefault={handleContextMenu}>
