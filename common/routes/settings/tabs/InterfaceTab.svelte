@@ -190,17 +190,13 @@
 {/if}
 {#if SUPPORTS.angle}
   <h4 class='mb-10 font-weight-bold'>Rendering Settings</h4>
-  <SettingCard title='ANGLE Backend' description="What ANGLE backend to use for rendering. DON'T CHANGE WITHOUT REASON! On some Windows machines D3D9 might help with flicker. Changing this setting to something your device doesn't support might prevent Shiru from opening which will require a full reinstall. While Vulkan is an available option it might not be fully supported on Linux.">
+  <SettingCard title='ANGLE Backend' description="Select the ANGLE backend used for rendering. Default is recommended; change it only if you have a specific GPU compatibility issue. An unsupported backend can prevent Shibrid from opening.">
     <select class='form-control bg-dark w-300 mw-full text-truncate' bind:value={settings.angle} on:change={() => ELECTRON.setAngle(settings.angle)}>
       <option value='default' selected>Default</option>
-      <option value='d3d9'>D3D9</option>
-      <option value='d3d11'>D3D11</option>
-      <option value='warp'>Warp [Software D3D11]</option>
       <option value='gl'>GL</option>
       <option value='gles'>GLES</option>
       <option value='swiftshader'>SwiftShader</option>
       <option value='vulkan'>Vulkan</option>
-      <option value='metal'>Metal</option>
     </select>
   </SettingCard>
 {/if}

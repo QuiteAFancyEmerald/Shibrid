@@ -47,14 +47,6 @@ module.exports = (parentDir, alias = {}, aliasFields = 'browser', filename = 'ap
         resolve: {
           fullySpecified: false
         }
-      },
-      {
-        // required to prevent strict ESM extension errors from capacitor-nodejs
-        test: /\.js$/,
-        include: /capacitor-nodejs/,
-        resolve: {
-          fullySpecified: false
-        }
       }
     ]
   },
@@ -65,7 +57,6 @@ module.exports = (parentDir, alias = {}, aliasFields = 'browser', filename = 'ap
       'node_modules',
       resolve(__dirname, '../node_modules'),
       resolve(__dirname, '../client/node_modules'),
-      resolve(__dirname, '../capacitor/node_modules'),
       resolve(__dirname, 'node_modules')
     ],
     aliasFields: [aliasFields],

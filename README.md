@@ -15,7 +15,7 @@ incredibly fast, private Debrid playback and based on the debrid architecture fr
   <strong>Built for incredibly fast performance — instant Debrid cache checks, direct provider streams, and no P2P stalls in Always Debrid mode.</strong>
 </p>
 
-This fork tracks upstream Shiru and adds the fork-specific changes below. Linux x64 AppImage is the only supported build target.
+This fork tracks upstream Shiru and adds the fork-specific changes below. Linux x64 AppImage is the only supported build target; Windows, macOS, and Android builds are not provided or supported.
 
 This repository hosts no content and provides no media. It is a modified client for
 an upstream GPLv3 project; you configure it with your own accounts and you are

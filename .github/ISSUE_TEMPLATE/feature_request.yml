@@ -5,13 +5,10 @@ assignees: QuiteAFancyEmerald
 body:
   - type: checkboxes
     attributes:
-      label: Which Platforms Should This Feature Apply To?
-      description: Select all platforms where this feature would be relevant.
+      label: Platform
+      description: Shibrid only supports Linux x64 AppImage.
       options:
-        - label: Android
-        - label: Windows
-        - label: Linux
-        - label: macOS
+        - label: Linux (x64 AppImage)
     validations:
       required: true
 

@@ -788,7 +788,7 @@ export const defaults = {
   enableDoH: false,
   doHURL: 'https://cloudflare-dns.com/dns-query',
   disableSubtitleBlur: SUPPORTS.isAndroid,
-  enableRPC: 'full',
+  enableRPC: 'disabled',
   cards: 'small',
   cardPreview: true,
   cardAudio: false,

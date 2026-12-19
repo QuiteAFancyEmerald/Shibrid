@@ -5,9 +5,9 @@ declare module '*.svelte' {
   export default SvelteComponentTyped
 }
 
-/** Message channel supplied by the capacitor-nodejs runtime. */
+/** Message channel supplied by the client runtime. */
 export const channel: EventEmitter & {
-  /** Sends an event and its arguments to the Capacitor layer. */
+  /** Sends an event and its arguments to the client layer. */
   send(eventName: string, ...args: any[]): void
 }
 

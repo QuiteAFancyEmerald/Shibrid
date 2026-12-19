@@ -14,9 +14,9 @@ import Updater from './updater.js'
 import Dialog from './dialog.js'
 
 export default class App {
-  icon = nativeImage.createFromPath(join(__dirname, process.platform === 'win32' ? '/icon_filled.ico' : '/icon_filled.png'))
-  trayIcon = process.platform === 'darwin' ? nativeImage.createFromPath(join(__dirname, '/trayMacOSTemplate.png')) : this.icon
-  trayNotifyIcon = nativeImage.createFromPath(join(__dirname, process.platform === 'darwin' ? '/trayNotifyMacOSTemplate.png' : process.platform === 'win32' ? '/icon_filled_notify.ico' : '/icon_filled_notify.png'))
+  icon = nativeImage.createFromPath(join(__dirname, '/icon_filled.png'))
+  trayIcon = this.icon
+  trayNotifyIcon = nativeImage.createFromPath(join(__dirname, '/icon_filled_notify.png'))
 
   stateTimeout = null
 

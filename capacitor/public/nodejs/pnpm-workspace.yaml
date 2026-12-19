@@ -1,4 +1,0 @@
-nodeLinker: hoisted
-
-allowBuilds:
-  utp-native: true

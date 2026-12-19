@@ -1,7 +1,10 @@
-# 🛠️ Contributing to Shiru
+# 🛠️ Contributing to Shibrid
 
-First off, thank you for considering contributing to **Shiru**!  
-Whether you're fixing a bug, adding a feature, improving performance, or updating docs, all contributions help make the project better for everyone.
+First off, thank you for considering contributing to **Shibrid**!
+Whether you're fixing a bug, adding a feature, improving performance, or updating docs, all contributions help make the project better.
+
+Shibrid is a Linux-only fork of [Shiru](https://github.com/RockinChaos/Shiru). Windows, macOS, and Android support are out of scope; upstream platform branches are kept only to reduce merge conflicts with Shiru and should not be extended.
+
 By participating in this project, you agree to maintain a respectful and inclusive environment. Be kind, professional, and considerate in all interactions.
 
 ## 📑 Table of Contents
@@ -15,7 +18,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
 - [Pull Request Process](#-pull-request-process)
 - [Style Guidelines](#-style-guidelines)
 - [Community](#-community)
-- [Code of Conduct](https://github.com/RockinChaos/Shiru?tab=coc-ov-file)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 
 ## 🚀 How Can I Contribute?
 
@@ -23,10 +26,10 @@ By participating in this project, you agree to maintain a respectful and inclusi
 
 Found a bug? Help us fix it by creating a detailed bug report:
 
-1. **Check existing issues** - Search the [issue tracker](https://issues.shiru.app?q=is%3Aissue%20label%3Abug) to see if the bug has already been reported
+1. **Check existing issues** - Search the [issue tracker](https://github.com/QuiteAFancyEmerald/Shibrid/issues?q=is%3Aissue%20label%3Abug) to see if the bug has already been reported
 2. **Use the bug report template** - Click "New Issue" and select "Bug Report"
 3. **Provide details** - Include:
-    - Your operating system and architecture
+    - Your Linux distribution and desktop/session (X11 or Wayland)
     - App version
     - Steps to reproduce the bug
     - Expected vs actual behavior
@@ -34,21 +37,20 @@ Found a bug? Help us fix it by creating a detailed bug report:
 
 ### ✨ Suggesting Features
 
-Have an idea to improve Shiru? We'd love to hear it:
+Have an idea to improve Shibrid? We'd love to hear it:
 
-1. **Check existing requests** - Search the [issue tracker](https://issues.shiru.app?q=is%3Aissue%20label%3Aenhancement) to avoid duplicates
+1. **Check existing requests** - Search the [issue tracker](https://github.com/QuiteAFancyEmerald/Shibrid/issues?q=is%3Aissue%20label%3Aenhancement) to avoid duplicates
 2. **Use the feature request template** - Click "New Issue" and select "Feature Request"
 3. **Be specific** - Clearly describe:
     - What problem does the feature solve
     - How it should work
-    - Which platforms does it apply to
-    - Why it would be valuable
+    - Why it would be valuable on Linux
 
 ### ❓ Asking Questions
 
 Need help or clarification? We're here to assist:
 
-1. **Check the FAQ** - Visit our [frequently asked questions](https://shiru.app/#/faq/)
+1. **Check the FAQ** - Visit the [frequently asked questions](https://shiru.app/#/faq/)
 2. **Use the assistance request template** - Click "New Issue" and select "Assistance Request"
 3. **Be clear** - Describe what you're trying to do and what you've already tried
 
@@ -60,28 +62,25 @@ Want to contribute code? Great! Here's how:
 2. **Fork the repository** - Create your own fork to work in
 3. **Create a branch** - Use a descriptive branch name like `fix-notification-crash` or `feature-custom-sounds`
 4. **Make your changes** - Write clean, well-documented code
-5. **Test thoroughly** - Ensure your changes work on relevant platforms
+5. **Test thoroughly** - Ensure your changes work on Linux/X11 and Wayland where relevant
 6. **Submit a pull request** - Reference the related issue in your PR description
 
 ## 🔧 Development Setup
 
 ### 📋 Prerequisites
 
-- **pnpm 10.34.1**
+- **Linux x64** (CachyOS/Arch and other modern distributions)
+- **pnpm 12.17.0**
 - **Node.js 24.22.1**
-- **Visual Studio 2022** (if on Windows)
-- **Docker** (with WSL if on Windows)
-- **ADB & Android Studio** (SDK 34) - for Android development
-- **Java 21 (JDK)** - for Android development
+- Standard build tools for native modules (`base-devel` on Arch-based distributions)
+- FUSE / `libfuse2` for running AppImages
 
 ### 🏗️ Building from Source
 
-#### 🖥️ Desktop (Windows/Linux/macOS)
-
 1. Clone the repository:
 ```bash
-git clone https://github.com/RockinChaos/Shiru.git
-cd Shiru
+git clone https://github.com/QuiteAFancyEmerald/Shibrid.git
+cd Shibrid
 ```
 
 2. Navigate to the Electron directory:
@@ -99,77 +98,22 @@ pnpm install --frozen-lockfile
 pnpm run start
 ```
 
-5. Build for release:
+5. Build the Linux x64 AppImage:
 ```bash
 pnpm run build
 ```
 
-#### 📱 Android
+The AppImage is written to `electron/dist/`.
 
-1. Clone the repository (if you haven't already):
+### ⚡ CachyOS-Tuned Build
+
+On CachyOS or a similar Arch-based host, the repository root includes a machine-tuned build script:
+
 ```bash
-git clone https://github.com/RockinChaos/Shiru.git
-cd Shiru
+./scripts/build-cachyos.sh
 ```
 
-2. Navigate to the Capacitor directory:
-```bash
-cd capacitor
-```
-
-3. Install dependencies:
-```bash
-pnpm install --frozen-lockfile
-```
-
-4. Check for missing dependencies:
-```bash
-pnpm exec cap doctor
-```
-
-5. **First time only** - Build native code:
-    - Windows:
-      ```bash
-      pnpm build:native-win
-      ```
-    - Linux:
-      ```bash
-      pnpm build:native
-      ```
-
-6. **(Optional)** Generate assets:
-```bash
-pnpm build:assets
-```
-
-7. Open the Android project in Android Studio:
-```bash
-pnpm exec cap open android
-```
-
-8. Connect your device with ADB and start development:
-```bash
-pnpm dev:start
-```
-
-9. Build the app for release (APK will not be [signed](https://github.com/RockinChaos/sign-android/)):
-```bash
-pnpm build:app
-```
-
-### 📝 Platform-Specific Notes
-
-**Android:**
-- Ensure ADB is properly configured and your device is connected (you can also use emulation)
-- SDK 34 is required
-- Release builds require signing (see [signing guide](https://github.com/RockinChaos/sign-android#readme))
-
-**Windows:**
-- Docker requires WSL to be installed and configured
-- Use the Windows-specific native build command
-
-> [!NOTE]
-> **Credit:** Special thanks to [NoCrypt](https://github.com/NoCrypt) for the initial Android build setup!
+This compiles native modules with `-march=native` and LTO. The resulting AppImage is pinned to the build CPU, so keep it local and do not distribute it.
 
 ## 🔄 Pull Request Process
 
@@ -205,16 +149,16 @@ pnpm build:app
 ### 🧪 Testing
 
 - Run `pnpm check` from the repository root before submitting.
-- Test your changes on all relevant platforms before submitting
-- Include steps to test in your PR description
-- Report any edge cases or limitations
+- Test your changes on Linux, including X11 and Wayland where relevant.
+- Include steps to test in your PR description.
+- Report any edge cases or limitations.
 
 ## 🌐 Community
 
 ### 💬 Getting Help
 
 - **Issues** - For bugs, features, and questions
-- **Faq** - Check the [faq](https://shiru.app/#/faq/) for documentation
+- **FAQ** - Check the [FAQ](https://shiru.app/#/faq/) for documentation
 
 ### 🏆 Recognition
 
@@ -222,11 +166,11 @@ All contributors are valued! Your contributions will be recognized in release no
 
 ## ⚖️ Legal
 
-By contributing to Shiru, you agree that your contributions will be licensed under the same license as the project.
+By contributing to Shibrid, you agree that your contributions will be licensed under the same license as the project.
 
 > [!IMPORTANT]
 > All contributions must comply with applicable laws. Do not include or promote pirated content, copyrighted material without permission, or any illegal activity. Contributors are expected to respect intellectual property rights.
 
 ---
 
-Thank you for contributing to Shiru! Your help makes this project better for everyone. 🎉
+Thank you for contributing to Shibrid! Your help makes this project better. 🎉

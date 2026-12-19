@@ -132,9 +132,9 @@
 {#if SUPPORTS.discord}
   <SettingCard title='Discord Rich Presence' description={'Enables the use of Discord rich presence to display app activity.' + '\n' + 'Full enables complete rich presence support showing anime details, limited reduces what is seen not showing the currently played anime and episode, disabled completely disables rich presence.'}>
     <select class='form-control bg-dark w-100 mw-full text-truncate' bind:value={settings.enableRPC}>
-      <option value='full' selected>Full</option>
+      <option value='full'>Full</option>
       <option value='limited'>Limited</option>
-      <option value='disabled'>Disabled</option>
+      <option value='disabled' selected>Disabled</option>
     </select>
   </SettingCard>
 {/if}

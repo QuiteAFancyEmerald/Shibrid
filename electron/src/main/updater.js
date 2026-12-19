@@ -1,4 +1,4 @@
-import { app, ipcMain, shell, net } from 'electron'
+import { app, ipcMain, shell } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { development } from './util.js'
 import { getForkSettings } from './forkSettings.js'
@@ -6,19 +6,16 @@ import semver from 'semver'
 
 /**
  * @typedef {object} UpdateFeedSource
- * @property {string} provider Feed provider type ('generic' or 'github')
- * @property {string} [url] Base URL for 'generic' providers
- * @property {string} [owner] Repository owner for 'github' providers
- * @property {string} [repo] Repository name for 'github' providers
+ * @property {string} provider Feed provider type ('github')
+ * @property {string} owner Repository owner
+ * @property {string} repo Repository name
  */
 
 /** @type {UpdateFeedSource} */
 const PRIMARY_SOURCE = { provider: atob('Z2l0aHVi'), owner: atob('UXVpdGVBRmFuY3lFbWVyYWxk'), repo: atob('U2hpYnJpZA==') } // github:QuiteAFancyEmerald/Shibrid
 
-// FORK PATCH: upstream's generic mirror (cdn.shiru.app) is removed so nothing
-// can ever fall back to RockinChaos/Shiru release assets.
-/** @type {UpdateFeedSource[]} */
-const FALLBACK_SOURCES = []
+// FORK PATCH: updates are pinned to the Shibrid repository. There are no
+// upstream fallback sources.
 
 /**
  * Manages application updates for Electron using electron-updater.
@@ -28,7 +25,6 @@ export default class Updater {
   destroyed = false
   hasUpdate = false
   downloading = false
-  skipFallback = false
   isManualInstall = process.platform === 'darwin' || process.platform === 'linux' || !!process.env.FLATPAK_ID || !!process.env.PORTABLE_EXECUTABLE_FILE
 
   window
@@ -38,7 +34,6 @@ export default class Updater {
   availableInterval
   downloadedInterval
   updateChannel = 'stable'
-  currentFeedUrl
 
   /**
    * Creates an updater instance and sets up listeners.
@@ -70,19 +65,8 @@ export default class Updater {
       autoUpdater.checkForUpdates()
     })
     ipcMain.on('common:setUpdateChannel', (event, channel) => this.setUpdateChannel(channel))
-    autoUpdater.on('error', async (error) => {
+    autoUpdater.on('error', () => {
       if (this.destroyed || this.window.isDestroyed()) return
-      const message = error?.message ?? ''
-      if (!this.skipFallback && (message.includes('404') || message.includes('451'))) {
-        const fallback = await this.#resolveUpdateFallback()
-        if (this.destroyed || this.window.isDestroyed()) return
-        if (fallback) {
-          this.currentFeedUrl = fallback.id
-          autoUpdater.setFeedURL({ ...fallback.config })
-          autoUpdater.checkForUpdates()
-          return
-        }
-      }
       this.window.webContents.send('common:onUpdateAborted')
     })
     autoUpdater.on('update-available', (info) => {
@@ -120,42 +104,6 @@ export default class Updater {
   }
 
   /**
-   * Probes each fallback source and returns the first reachable one.
-   * @returns {Promise<object|null>} Reachable fallback source config or null if none succeed
-   */
-  async #resolveUpdateFallback () {
-    for (const source of FALLBACK_SOURCES) {
-      if (this.#sourceId(source) === this.currentFeedUrl) continue
-      let probeUrl
-      let resolvedUrl
-      switch (source.provider) {
-        case 'github':
-          probeUrl = `https://github.com/${source.owner}/${source.repo}/releases.atom`
-          break
-        case 'generic':
-          resolvedUrl = `https://${source.url}/${this.updateChannel === 'nightly' ? 'beta' : 'latest'}`
-          probeUrl = `${resolvedUrl}/latest.yml`
-          break
-        default:
-          continue
-      }
-      try {
-        const status = await new Promise((resolve, reject) => {
-          const request = net.request({ method: 'HEAD', url: probeUrl })
-          request.on('response', (response) => resolve(response.statusCode))
-          request.on('error', reject)
-          request.end()
-        })
-        if (status >= 200 && status < 300) {
-          return { id: this.#sourceId(source), config: resolvedUrl ? { ...source, url: resolvedUrl } : source }
-        }
-      } catch {}
-    }
-    this.skipFallback = true
-    return null
-  }
-
-  /**
    * Changes the update channel and triggers a new update check.
    * @param {string} [channel='stable'] Update channel ('stable' or 'nightly')
    */
@@ -164,10 +112,7 @@ export default class Updater {
     this.updateChannel = channel
     this.hasUpdate = false
     this.downloading = false
-    this.skipFallback = false
     this.latestVersion = null
-    if (this.currentFeedUrl) autoUpdater.setFeedURL(PRIMARY_SOURCE)
-    this.currentFeedUrl = undefined
     clearInterval(this.availableInterval)
     clearInterval(this.downloadedInterval)
     autoUpdater.allowPrerelease = this.updateChannel === 'nightly'
@@ -185,14 +130,6 @@ export default class Updater {
     if (!validVersion || !validCurrent) return false
     if (semver.lt(validVersion, validCurrent)) return true
     return this.updateChannel !== 'nightly' && semver.prerelease(version)
-  }
-
-  /**
-   * @param {UpdateFeedSource} source Fallback source
-   * @returns {string} Stable identifier for the source
-   */
-  #sourceId (source) {
-    return source.provider === 'github' ? `github:${source.owner}/${source.repo}` : `generic:${source.url}`
   }
 
   /**

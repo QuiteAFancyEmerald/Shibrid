@@ -17,28 +17,28 @@
 
 ## Platforms Affected
 
-<!-- Mark all platforms this change affects -->
+<!-- Shibrid only supports Linux x64 AppImage. -->
 
-- [ ] 🪟 **Windows**
-- [ ] 🐧 **Linux**
-- [ ] 🍎 **macOS**
-- [ ] 📱 **Android**
+- [ ] 🐧 **Linux (X11)**
+- [ ] 🐧 **Linux (Wayland)**
+- [ ] 🐧 **Linux (both/other)**
 
 
 ## Testing
 
 <!-- Describe how you tested your changes and the environments used.
 Example:
-- [x] Verified on Windows 11
-- [x] Tested Android build via Capacitor
+- [x] Verified on CachyOS (Wayland)
+- [x] Built and tested the CachyOS-tuned AppImage
 - [x] Confirmed tray icon now persists after wake
 -->
 
 
 ### Test Configuration:
-- **OS:** <!-- e.g., Windows 11, macOS Sonoma, Android 14 -->
-- **Architecture:** <!-- e.g., x64, arm64, arm64-v8a -->
-- **App Version:** <!-- e.g., v6.0.0 -->
+- **OS:** <!-- e.g., CachyOS, Arch Linux, Fedora -->
+- **Desktop:** <!-- e.g., Hyprland (Wayland), KDE Plasma (X11) -->
+- **Architecture:** <!-- e.g., x64 -->
+- **App Version:** <!-- e.g., v6.10.3 -->
 
 
 ### Steps to Test:
