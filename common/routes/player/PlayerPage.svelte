@@ -9,7 +9,6 @@
   import AnimeResolver from '@/modules/anime/animeresolver.js'
   import { durationMap, getMediaMaxEp } from '@/modules/anime/anime.js'
   import { createEventDispatcher, onMount } from 'svelte'
-  import Subtitles from '@/modules/player/subtitles.js'
   import PiP from '@/modules/player/pip.js'
   import HoldSpeed from '@/modules/player/holdspeed.js'
   import Thumbnails from '@/modules/player/thumbnails.js'
@@ -22,7 +21,6 @@
   import Stats, { stats, toggleStats } from '@/routes/player/components/Stats.svelte'
   import TorrentStats from '@/routes/player/components/TorrentStats.svelte'
   import { click } from '@/modules/lib/click.js'
-  import VideoDeband from 'video-deband'
   import NestedDropdown from '@/components/overlays/NestedDropdown.svelte'
   import Helper from '@/modules/providers/helper.js'
 
@@ -211,17 +209,22 @@
   }
 
   /**
-   * @type {VideoDeband}
+   * @type {any}
    */
   let deband
+  let debandRequest = 0
 
-  function loadDeband (load, video) {
+  async function loadDeband (load, video) {
     if (!video) return
     if (load && !deband) {
+      const request = ++debandRequest
+      const { default: VideoDeband } = await import('video-deband')
+      if (request !== debandRequest || !$settings.playerDeband || !video || deband) return
       deband = new VideoDeband(video)
       deband.canvas.classList.add('deband-canvas')
       video.before(deband.canvas)
     } else if (!load && deband) {
+      debandRequest++
       deband.destroy()
       deband.canvas.remove()
       deband = null
@@ -298,6 +301,8 @@
       } else if (!isExternal && !externalPlayback && !launchExternal) {
         chapters = new Chapters()
         if (video.readyState >= 1) chapters.load(current, safeduration)
+        const { default: Subtitles } = await import('@/modules/player/subtitles.js')
+        if (current !== file) return
         subs = new Subtitles(video, files, current, handleHeaders)
       }
     })

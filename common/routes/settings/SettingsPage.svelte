@@ -1,30 +1,14 @@
 <script context='module'>
   import { settings, debugStore } from '@/modules/settings.js'
   import { SUPPORTS } from '@/modules/support.js'
-  import { capitalize, debounce } from '@/modules/util.js'
+  import { version, platformMap } from '@/modules/appInfo.js'
+  import { capitalize } from '@/modules/util.js'
   import { toast } from '@/modules/lib/toast.js'
   import { ANDROID, COMMON, ELECTRON } from '@/modules/bridge.js'
   import Debug from 'debug'
   const debug = Debug('ui:settings-view')
 
-  export const platformMap = {
-    aix: 'Aix',
-    darwin: 'MacOS',
-    android: 'Android',
-    ios: 'iOS',
-    freebsd: 'Linux',
-    linux: 'Linux',
-    openbsd: 'Linux',
-    sunos: 'SunOS',
-    win32: 'Windows'
-  }
-  export let version = '1.0.0'
-  const debounceRPC = debounce((state) => ELECTRON.setDiscordRPC(state), 100)
-  COMMON.getAppVersion().then(_version => {
-    version = _version
-    debug(`v${version} ${platformMap[COMMON.getPlatformInfo().platform] || 'dev'} ${COMMON.getPlatformInfo().arch || 'dev'} ${capitalize(COMMON.getPlatformInfo().session) || ''}`, JSON.stringify(settings))
-  })
-  debounceRPC(settings.value.enableRPC)
+  debug(`v${version.value} ${platformMap[COMMON.getPlatformInfo().platform] || 'dev'} ${COMMON.getPlatformInfo().arch || 'dev'} ${capitalize(COMMON.getPlatformInfo().session) || ''}`, JSON.stringify(settings))
   if (settings.value.enableDoH) ELECTRON.setDoH(settings.value.doHURL)
   if (SUPPORTS.angle) settings.value.angle = await ELECTRON.getAngle()
   if (SUPPORTS.isAndroid) setTimeout(() => requestFileAccess(settings.value.torrentPathNew), 2_500).unref?.()
@@ -112,8 +96,6 @@
       sidebar: true
     }
   }
-
-  $: debounceRPC($settings.enableRPC)
 </script>
 <!-- TODO: Remove usage of tabs in favor of native routing, add top navigation bar with search box for easily finding settings. -->
 
@@ -133,7 +115,7 @@
         </div>
         <div class='d-none d-lg-block mt-auto select-text'>
           <p class='text-muted px-20 py-10 m-0'>Not sure what a setting does? Leave it as default. Some settings require the app to be restarted to take effect.</p>
-          <p class='text-muted px-20 m-0 mb-lg-20'>{version ? `v${version} ${semver.prerelease(version) ? `(Nightly)` : ``}` : ``} {platformMap[COMMON.getPlatformInfo().platform] || 'dev'} {COMMON.getPlatformInfo().arch || 'dev'} {capitalize(COMMON.getPlatformInfo().session) || ''}</p>
+          <p class='text-muted px-20 m-0 mb-lg-20'>{$version ? `v${$version} ${semver.prerelease($version) ? `(Nightly)` : ``}` : ``} {platformMap[COMMON.getPlatformInfo().platform] || 'dev'} {COMMON.getPlatformInfo().arch || 'dev'} {capitalize(COMMON.getPlatformInfo().session) || ''}</p>
         </div>
       </div>
     </div>
@@ -177,7 +159,7 @@
       <Tab>
         <div class='root h-full w-full overflow-y-md-auto p-20 pt-5'>
           <div class='page pb-100'>
-            <AppTab {version} {debugStore} bind:settings={$settings} />
+            <AppTab version={$version} {debugStore} bind:settings={$settings} />
           </div>
         </div>
       </Tab>
@@ -191,7 +173,7 @@
       <Tab>
         <div class='root h-full w-full overflow-y-md-auto p-20 pt-5'>
           <div class='page pb-100'>
-            <ChangelogTab {version} />
+            <ChangelogTab version={$version} />
           </div>
         </div>
       </Tab>

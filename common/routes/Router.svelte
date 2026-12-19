@@ -1,7 +1,6 @@
 <script>
   import HomePage from '@/routes/home/HomePage.svelte'
   import MediaHandler, { nowPlaying as media } from '@/components/MediaHandler.svelte'
-  import SettingsPage from '@/routes/settings/SettingsPage.svelte'
   import WatchTogetherPage from '@/routes/w2g/WatchTogetherPage.svelte'
   import SchedulePage from '@/routes/SchedulePage.svelte'
   import TorrentPage from '@/routes/torrentManager/TorrentPage.svelte'
@@ -15,6 +14,20 @@
 
   const playbackPaused = writable(true)
   const miniplayerShelved = writable(false)
+  let SettingsPage = null
+  let settingsPromise = null
+
+  function loadSettingsPage() {
+    if (settingsPromise) return
+    settingsPromise = import('@/routes/settings/SettingsPage.svelte')
+      .then(module => { SettingsPage = module.default })
+      .catch(error => {
+        console.error('Failed to load settings page', error)
+        settingsPromise = null
+      })
+  }
+
+  $: if ($page === page.SETTINGS) loadSettingsPage()
 
   $: visible = !$modal[modal.TORRENT_MENU] && !$modal[modal.NOTIFICATIONS] && !$modal[modal.PROFILE] && !$modal[modal.MINIMIZE_PROMPT] && !$modal[modal.TRAILER] && !$playPage && !$media?.display
   $: miniplayer = ($media && (Object.keys($media).length > 0)) && (($page !== page.PLAYER && visible) || ($modal[modal.ANIME_DETAILS] && visible))
@@ -26,7 +39,9 @@
 </div>
 
 {#if $page === page.SETTINGS}
-  <SettingsPage bind:statusTransition/>
+  {#if SettingsPage}
+    <svelte:component this={SettingsPage} {statusTransition} />
+  {/if}
 {:else if $page === page.HOME}
   <HomePage />
 {:else if $page === page.SEARCH}
