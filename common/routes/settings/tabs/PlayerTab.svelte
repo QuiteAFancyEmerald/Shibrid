@@ -278,18 +278,20 @@
 </SettingCard>
 {#if SUPPORTS.externalPlayer}
   <SettingCard title='External Video Player' description='Executable for an external video player. Make sure the player supports HTTP sources.'>
-    <div class='input-group mw-100 w-400 mw-full'>
-      <div class='input-group-prepend'>
-        <button type='button' use:click={setPlayerPath} class='btn btn-primary input-group-append d-flex align-items-center justify-content-center'><span>Select Executable</span></button>
+    <div class='d-flex flex-column gap-10 w-400 mw-full'>
+      <div class='input-group flex-nowrap'>
+        <div class='input-group-prepend'>
+          <button type='button' use:click={setPlayerPath} class='btn btn-primary d-flex align-items-center justify-content-center'><span>Select Executable</span></button>
+        </div>
+        <input type='url' class='form-control bg-dark text-truncate' readonly value={settings.playerPath} placeholder='Choose an executable...' />
+        <div class='input-group-append'>
+          <button type='button' use:click={() => (settings.playerPath = '')} disabled={!settings.playerPath} class='btn btn-danger btn-square px-5 d-flex align-items-center' title='Reset Location'><Eraser size='1.8rem' /></button>
+        </div>
       </div>
-      <input type='url' class='form-control bg-dark text-truncate mw-100' readonly value={settings.playerPath} placeholder='Choose an executable...' />
-      <div class='input-group-prepend'>
-        <button type='button' use:click={() => (settings.playerPath = '')} disabled={!settings.playerPath} class='btn btn-danger btn-square input-group-append px-5 d-flex align-items-center' title='Reset Location'><Eraser size='1.8rem' /></button>
+      <div class='d-flex align-items-center flex-wrap gap-10'>
+        <button type='button' use:click={useMpv} class='btn btn-secondary btn-sm'>Use system MPV</button>
+        <span class='font-size-12 text-muted'>Adds hardware-decoding and window flags automatically.</span>
       </div>
-    </div>
-    <div class='d-flex align-items-center gap-10 mt-10'>
-      <button type='button' use:click={useMpv} class='btn btn-secondary btn-sm'>Use system MPV</button>
-      <span class='font-size-12 text-muted'>Adds hardware-decoding and window flags automatically.</span>
     </div>
   </SettingCard>
 {/if}
