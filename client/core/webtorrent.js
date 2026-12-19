@@ -12,6 +12,9 @@ import HTTPTracker from 'http-tracker'
 import WebTorrent from 'webtorrent'
 import Debug from 'debug'
 const debug = Debug('torrent:worker')
+const MPV_ARGS = ['--no-terminal', '--force-window=yes', '--hwdec=auto-safe']
+const isMpv = path => /(^|[/\\])mpv(\.exe)?$/i.test(path)
+const playerArgs = (path, url) => isMpv(path) ? [...MPV_ARGS, url] : [url]
 
 /**
  * @typedef {import('webtorrent/lib/torrent.js').default & {
@@ -88,7 +91,7 @@ export default class TorrentClient {
     if (settings.debug) Debug.enable(settings.debug)
     debug('Initializing TorrentClient with settings:', JSON.stringify(settings))
     // FORK PATCH (debrid-only): in Always-Debrid mode the WebTorrent client is
-    // created swarm-dead — no DHT, no uTP, no PEX, no NAT mapping — so even a
+    // created swarm-dead - no DHT, no uTP, no PEX, no NAT mapping - so even a
     // stray torrent could never discover peers.
     const debridOnly = settings.debridMode === 'always'
     this.client = new WebTorrent({
@@ -132,7 +135,7 @@ export default class TorrentClient {
   }
 
   /**
-   * Loads a torrent for playback, decoding Android torrent bytes when necessary.
+   * Loads a torrent for playback from a torrent ID or byte payload.
    * @param {{id: string|Uint8Array, hash?: string, magnet?: boolean, base64?: boolean}} data Torrent identifier and transfer options.
    * @param {(files: object[], magnet: {magnet: string, hash: string}) => void} [onReady] Receives playable files and magnet information.
    * @returns {Promise<ReturnType<typeof getStats>|void>} Accepted torrent stats, playable files arrive through onReady.
@@ -178,7 +181,7 @@ export default class TorrentClient {
    * @returns {Promise<ReturnType<typeof getStats>|void>} Initial stats after adding, metadata and verification continue in the background.
    */
   async addTorrent(id, cache, rescan = false, onReady = null, request = undefined) {
-    // FORK PATCH (debrid-only): hard block at the worker boundary — no P2P
+    // FORK PATCH (debrid-only): hard block at the worker boundary - no P2P
     // torrent may ever be added to the client in Always-Debrid mode.
     if (this.settings.debridMode === 'always') {
       const error = new Error('Debrid-only mode is active: torrent (P2P) loading is disabled.')
@@ -220,7 +223,7 @@ export default class TorrentClient {
     }
 
     const torrent = await this.client.add(structuredClone(cache ?? id), {
-      path: this.settings.torrentPathNew || ((SUPPORTS.isAndroid || isFlatpak) && this.TMPDIR) || undefined, // flatpak "/tmp" gets wiped on every restart... so best to avoid it.
+      path: this.settings.torrentPathNew || (isFlatpak && this.TMPDIR) || undefined, // flatpak "/tmp" gets wiped on every restart... so best to avoid it.
       announce: this.settings.trackers,
       bitfield: cache?._bitfield,
       deselect: this.settings.torrentStreamedDownload
@@ -822,11 +825,11 @@ export default class TorrentClient {
         this.metadata = null
         this.currentFile = null
         this.debrid.currentFile = debridFile
-        const isExternal = Boolean(external && (SUPPORTS.isAndroid || this.settings.playerPath))
+        const isExternal = Boolean(external && this.settings.playerPath)
         if (!isExternal) {
           // FORK PATCH (debrid-only): attach the subtitle parser before resolving the
           // stream URL so its `iterator` subscription exists before the local proxy
-          // can serve the first range request — which can complete while the lazy
+          // can serve the first range request - which can complete while the lazy
           // URL resolution below is still pending. The parser's own eager read of
           // the container head goes through the same deduplicated URL resolution,
           // so no extra provider call is made.
@@ -911,17 +914,17 @@ export default class TorrentClient {
         currentTorrent.current = false
       }
       torrent.current = true
-      if (!(external && (SUPPORTS.isAndroid || this.settings.playerPath))) {
+      if (!(external && this.settings.playerPath)) {
         this.metadata = new Metadata(found, torrent.files)
       } else return true
     }
   }
 
   /**
-   * Launches the configured desktop player or returns an Android playback intent.
+   * Launches the configured desktop player.
    * @param {string} path Path of the file to view.
    * @param {() => void} [externalWatched] Receives elapsed playback time when the desktop player closes.
-   * @returns {Promise<string|void>} Android intent URL, or no value for desktop playback or a missing file.
+   * @returns {Promise<string|void>} Stream URL when a player was launched, or no value for a missing file.
    */
   async launchExternal(path, externalWatched = () => {}) {
     if (this.debrid?.activeTorrent) {
@@ -935,7 +938,7 @@ export default class TorrentClient {
         const streamPath = `/debrid/${encodeURIComponent(this.debrid.activeTorrent.infoHash)}/${encodeURIComponent(debridFile.path)}`
         if (this.settings.playerPath) {
           const url = '' + new URL('http://localhost:' + this.torrentServer.address().port + streamPath)
-          this.playerProcess = spawn(this.settings.playerPath, [url])
+          this.playerProcess = spawn(this.settings.playerPath, playerArgs(this.settings.playerPath, url))
           this.playerProcess.stdout.on('data', () => {})
           this.playerProcess.once('close', () => {
             if (this.client.destroyed) return
@@ -943,7 +946,7 @@ export default class TorrentClient {
             externalWatched()
           })
           return url
-        } else if (SUPPORTS.isAndroid) return `intent://localhost:${this.torrentServer.address().port}${streamPath}#Intent;type=video/any;scheme=http;end;`
+        }
       }
     }
     const found = this.client.torrents.find(_torrent => _torrent.current)?.files?.find(file => file.path === path)
@@ -955,7 +958,7 @@ export default class TorrentClient {
     }
     if (this.settings.playerPath) {
       const url = '' + new URL('http://localhost:' + this.torrentServer.address().port + found.streamURL)
-      this.playerProcess = spawn(this.settings.playerPath, [url])
+      this.playerProcess = spawn(this.settings.playerPath, playerArgs(this.settings.playerPath, url))
       this.playerProcess.stdout.on('data', () => {})
       this.playerProcess.once('close', () => {
         if (this.client.destroyed) return
@@ -963,7 +966,7 @@ export default class TorrentClient {
         externalWatched()
       })
       return url
-    } else if (SUPPORTS.isAndroid) return `intent://localhost:${this.torrentServer.address().port}${found.streamURL}#Intent;type=video/any;scheme=http;end;`
+    }
   }
 
   /**

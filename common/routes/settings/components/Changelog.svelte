@@ -1,6 +1,5 @@
 <script context='module'>
   import { version } from '@/modules/appInfo.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { COMMON } from '@/modules/bridge.js'
   import { writable } from 'simple-store-svelte'
   import { settings } from '@/modules/settings.js'
@@ -34,7 +33,7 @@
   })
 
   const startedAt = Date.now()
-  if (SUPPORTS.isAndroid || COMMON.getPlatformInfo().manualInstall) COMMON.onUpdateAvailable((version) => setChangeLog(version))
+  if (COMMON.getPlatformInfo().manualInstall) COMMON.onUpdateAvailable((version) => setChangeLog(version))
   else COMMON.onUpdateDownloaded((version) => setChangeLog(version))
 
   /**

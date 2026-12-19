@@ -4,9 +4,8 @@ import process from 'node:process'
 import { youtubeServer } from './youtube.js'
 
 import { BrowserWindow, MessageChannelMain, Notification, Tray, Menu, nativeImage, app, dialog, ipcMain, powerMonitor, shell, session } from 'electron'
-import electronShutdownHandler from '@paymoapp/electron-shutdown-handler'
 
-import { development, windowBounds, timeouts, getImage, getWindowState, saveWindowState, getDefaultBounds, toXmlString } from './util.js'
+import { development, windowBounds, timeouts, getImage, getWindowState, saveWindowState, getDefaultBounds } from './util.js'
 import Debug from './debugger.js'
 import Discord from './discord.js'
 import Protocol from './protocol.js'
@@ -31,13 +30,13 @@ export default class App {
     ...this.windowState.bounds,
     minWidth: windowBounds.minWidth,
     minHeight: windowBounds.minHeight,
-    frame: process.platform === 'darwin',
+    frame: false,
     titleBarStyle: 'hidden',
-    ...(process.platform !== 'darwin' ? { titleBarOverlay: {
-        color: 'rgba(47, 50, 65, 0)',
-        symbolColor: '#eee',
-        height: 28
-      } } : {}),
+    titleBarOverlay: {
+      color: 'rgba(47, 50, 65, 0)',
+      symbolColor: '#eee',
+      height: 28
+    },
     backgroundColor: '#17191c',
     autoHideMenuBar: true,
     webPreferences: {
@@ -162,42 +161,14 @@ export default class App {
     ipcMain.on('electron:setUnreadCount', async (e, notificationCount) => this.setTrayIcon(notificationCount))
     ipcMain.on('common:notify', async (e, opts) => {
       opts.icon = opts.icon ? ((await getImage(opts.id, opts.icon)) || this.icon) : this.icon
-      let notification
-      if (process.platform === 'win32') {
-        opts.heroImg &&= await getImage(opts.id, opts.heroImg, true)
-        opts.inlineImg &&= await getImage(opts.id, opts.inlineImg)
-        notification = new Notification({ toastXml: toXmlString(opts) })
-      } else {
-        const simpleOpts = { title: opts.title, body: opts.message, icon: opts.icon }
-        if (process.platform === 'darwin' && opts.button?.length) simpleOpts.actions = opts.button.map(button => ({ type: 'button', text: button.text }))
-        notification = new Notification(simpleOpts)
-        notification.on('click', () => {
-          if (opts.activation?.launch) shell.openExternal(opts.activation.launch)
-        })
-        if (process.platform === 'darwin') {
-          notification.on('action', (event, index) => {
-            if (opts.button?.[index]) shell.openExternal(opts.button[index].activation)
-          })
-        }
-      }
+      const notification = new Notification({ title: opts.title, body: opts.message, icon: opts.icon })
+      notification.on('click', () => {
+        if (opts.activation?.launch) shell.openExternal(opts.activation.launch)
+      })
       notification.show()
     })
 
-    if (process.platform === 'win32') {
-      app.setAppUserModelId('com.github.rockinchaos.shiru')
-      // this message usually fires in dev-mode from the parent process
-      process.on('message', data => {
-        if (data === 'graceful-exit') this.destroy()
-      })
-      electronShutdownHandler.setWindowHandle(this.mainWindow.getNativeWindowHandle())
-      electronShutdownHandler.blockShutdown('Saving torrent data...')
-      electronShutdownHandler.on('shutdown', async () => {
-        await this.destroy()
-        electronShutdownHandler.releaseShutdown()
-      })
-    } else {
-      process.on('SIGTERM', () => this.destroy())
-    }
+    process.on('SIGTERM', () => this.destroy())
 
     this.mainWindow.loadURL(development ? 'http://localhost:5000/app.html' : `file://${join(__dirname, '/app.html')}`)
 

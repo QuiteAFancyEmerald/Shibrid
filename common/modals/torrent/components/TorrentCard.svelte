@@ -261,8 +261,8 @@
       .replace(/[""„‟″‶«»]/g, '"')
 
       // Normalize dashes to standard hyphen -
-      // Covers: – — ‒ ‐ ‑ ⁃
-      .replace(/[–—‒‐‑⁃]/g, '-')
+      // Covers en dash, em dash, figure dash, hyphen, non-breaking hyphen, and bullet
+      .replace(/[–\u2014‒‐‑⁃]/g, '-')
 
       // Normalize weird commas and full-width punctuation
       // Covers: ， 、﹐﹑

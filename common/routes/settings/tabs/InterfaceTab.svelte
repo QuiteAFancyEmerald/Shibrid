@@ -71,10 +71,10 @@
     </div>
   </div>
 </SettingCard>
-<SettingCard title='CSS Variables' description='Used for custom themes. Can change colors, sizes, spacing and more. Supports only variables.{!SUPPORTS.isAndroid ? ` Best way to discover variables is to use the built-in devtools.` : ``}'>
+<SettingCard title='CSS Variables' description='Used for custom themes. Can change colors, sizes, spacing and more. Supports only variables. Best way to discover variables is to use the built-in devtools.'>
   <div class='d-flex flex-column'>
     <textarea class='form-control w-md-500 w-full bg-dark' placeholder='--accent-color: #e5204c;' bind:value={$variables} />
-    <button type='button' use:click={() => ELECTRON.openDevTools()} class='btn btn-primary d-none align-items-center justify-content-center mt-10' class:d-flex={!SUPPORTS.isAndroid}><span class='text-truncate'>Open Devtools</span></button>
+    <button type='button' use:click={() => ELECTRON.openDevTools()} class='btn btn-primary d-flex align-items-center justify-content-center mt-10'><span class='text-truncate'>Open Devtools</span></button>
   </div>
 </SettingCard>
 <SettingCard title='Donate Button' description='Enables the "Support This App" button on the bottom and side bar.'>
@@ -103,14 +103,6 @@
     <option value='full'>Full</option>
   </select>
 </SettingCard>
-{#if SUPPORTS.isAndroid}
-  <SettingCard title='Card Preview' description='If a detailed preview card should be shown when tapping or hovering over small cards or episode cards.'>
-    <div class='custom-switch fit-content'>
-      <input type='checkbox' id='card-preview' bind:checked={settings.cardPreview} />
-      <label for='card-preview'>{settings.cardPreview ? 'On' : 'Off'}</label>
-    </div>
-  </SettingCard>
-{/if}
 <SettingCard title='Card Audio' description='If the sub, dub, partial dub, and age rating icons should be shown on the cards, the corresponding episode number will be shown when possible. Additionally a label will be shown on the preview cards, anime view, episode cards, and the home banner of the highest possible audio available, either dub, partial dub, or sub. Note these will not be visible when viewing the schedule page.'>
   <div class='custom-switch fit-content'>
     <input type='checkbox' id='card-audio' bind:checked={settings.cardAudio} />
@@ -180,14 +172,6 @@
     <label for='disable-sidebar'>{settings.expandingSidebar ? 'On' : 'Off'}</label>
   </div>
 </SettingCard>
-{#if SUPPORTS.isAndroid}
-  <SettingCard title='Expandable Lists' description='Choose whether lists like recommendations or relations, open as dropdowns or scroll horizontally. Scrollable lists work better on smaller screens.'>
-    <div class='custom-switch fit-content'>
-      <input type='checkbox' id='toggle-list' bind:checked={settings.toggleList} />
-      <label for='toggle-list'>{settings.toggleList ? 'On' : 'Off'}</label>
-    </div>
-  </SettingCard>
-{/if}
 {#if SUPPORTS.angle}
   <h4 class='mb-10 font-weight-bold'>Rendering Settings</h4>
   <SettingCard title='ANGLE Backend' description="Select the ANGLE backend used for rendering. Default is recommended; change it only if you have a specific GPU compatibility issue. An unsupported backend can prevent Shibrid from opening.">

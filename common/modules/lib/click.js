@@ -1,5 +1,4 @@
-import { SUPPORTS } from '@/modules/support.js'
-import { ANDROID, ELECTRON } from '@/modules/bridge.js'
+import { ELECTRON } from '@/modules/bridge.js'
 
 let lastTapElement = null
 let lastTapTarget = null
@@ -84,45 +83,43 @@ document.addEventListener('scroll', (e) => {
 }, { capture: true, passive: true })
 
 // handles text selection/deselection
-if (!SUPPORTS.isAndroid) {
-  ELECTRON?.onSelectContextText?.(() => {
-    if (!contextSelectionRegion?.isConnected) return
+ELECTRON?.onSelectContextText?.(() => {
+  if (!contextSelectionRegion?.isConnected) return
+  const selection = window.getSelection()
+  selection?.removeAllRanges()
+  selection?.selectAllChildren(contextSelectionRegion)
+})
+document.addEventListener('contextmenu', (e) => {
+  if (!ELECTRON?.showTextContextMenu || !e.target?.closest) return
+  const textField = e.target.closest(`input:not(:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='image'])), textarea, [contenteditable]:not([contenteditable='false'])`)
+  const selectionRegion = textField || e.target.closest('.select-text')
+  if (!selectionRegion) return
+  if (!textField) {
+    const excludedTarget = e.target.closest(`a[href], button, input, label, select, option, summary, [role='button'], [role='menuitem'], [draggable='true'], [controls], .pointer, .grab, .touch-none, img, svg`)
+    if (excludedTarget && selectionRegion.contains(excludedTarget) && excludedTarget !== selectionRegion) return
+  }
+
+  let hasSelection
+  if (textField instanceof HTMLInputElement || textField instanceof HTMLTextAreaElement) {
+    hasSelection = textField.selectionStart !== null && textField.selectionEnd > textField.selectionStart
+  } else {
     const selection = window.getSelection()
-    selection?.removeAllRanges()
-    selection?.selectAllChildren(contextSelectionRegion)
+    hasSelection = Boolean(selection?.toString().trim() && Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index)).some(range => range.intersectsNode(e.target)))
+  }
+
+  const editable = textField && !textField.matches(`:disabled, [readonly], [contenteditable='false']`)
+  contextSelectionRegion = textField ? null : selectionRegion
+
+  e.preventDefault()
+  e.stopPropagation()
+  ELECTRON.showTextContextMenu({
+    editable: Boolean(editable),
+    textField: Boolean(textField),
+    hasSelection,
+    canUndo: Boolean(editable && document.queryCommandEnabled('undo')),
+    canRedo: Boolean(editable && document.queryCommandEnabled('redo'))
   })
-  document.addEventListener('contextmenu', (e) => {
-    if (!ELECTRON?.showTextContextMenu || !e.target?.closest) return
-    const textField = e.target.closest(`input:not(:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='image'])), textarea, [contenteditable]:not([contenteditable='false'])`)
-    const selectionRegion = textField || e.target.closest('.select-text')
-    if (!selectionRegion) return
-    if (!textField) {
-      const excludedTarget = e.target.closest(`a[href], button, input, label, select, option, summary, [role='button'], [role='menuitem'], [draggable='true'], [controls], .pointer, .grab, .touch-none, img, svg`)
-      if (excludedTarget && selectionRegion.contains(excludedTarget) && excludedTarget !== selectionRegion) return
-    }
-
-    let hasSelection
-    if (textField instanceof HTMLInputElement || textField instanceof HTMLTextAreaElement) {
-      hasSelection = textField.selectionStart !== null && textField.selectionEnd > textField.selectionStart
-    } else {
-      const selection = window.getSelection()
-      hasSelection = Boolean(selection?.toString().trim() && Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index)).some(range => range.intersectsNode(e.target)))
-    }
-
-    const editable = textField && !textField.matches(`:disabled, [readonly], [contenteditable='false']`)
-    contextSelectionRegion = textField ? null : selectionRegion
-
-    e.preventDefault()
-    e.stopPropagation()
-    ELECTRON.showTextContextMenu({
-      editable: Boolean(editable),
-      textField: Boolean(textField),
-      hasSelection,
-      canUndo: Boolean(editable && document.queryCommandEnabled('undo')),
-      canRedo: Boolean(editable && document.queryCommandEnabled('redo'))
-    })
-  }, true)
-}
+}, true)
 document.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !e.target?.closest) return
   const selectionRegion = e.target.closest('.select-text')
@@ -132,14 +129,10 @@ document.addEventListener('pointerdown', (e) => {
   }
 }, true)
 
-if (SUPPORTS.isAndroid) {
-  document.addEventListener('touchstart', ANDROID.hideStatusBar, { passive: true })
-} else {
-  // don't focus what we can't even tab to, fixes function keys being used to focus.
-  document.addEventListener('focusin', (e) => {
-    if (['keyboard', 'dpad'].includes(lastInteractionMethod) && e.target.getAttribute('tabindex') === '-1' && !e.target.draggable) e.target.blur()
-  }, true)
-}
+// don't focus what we can't even tab to, fixes function keys being used to focus.
+document.addEventListener('focusin', (e) => {
+  if (['keyboard', 'dpad'].includes(lastInteractionMethod) && e.target.getAttribute('tabindex') === '-1' && !e.target.draggable) e.target.blur()
+}, true)
 /** @typedef {{element: Element, x: number, y: number, inViewport: boolean}} ElementPosition  */
 
 /**
@@ -167,19 +160,6 @@ export function click(node, cb = noop) {
       cb(e)
     }
   })
-}
-
-/**
- * Adds blur (focus lost) event listener to the specified node.
- * @param {HTMLElement} node - The node to attach the blur event listener to.
- * @param {Function} [onBlur=noop] - The callback function to be executed on blur.
- */
-export function blurExit(node, onBlur = noop) {
-  if (SUPPORTS.isAndroid) {
-    if (!node.hasAttribute('tabindex')) node.tabIndex = 0
-    node.role = 'button'
-    node.addEventListener('blur', e => onBlur())
-  }
 }
 
 /**

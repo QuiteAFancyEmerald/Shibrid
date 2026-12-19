@@ -31,7 +31,6 @@
   import { page, modal } from '@/modules/navigation.js'
   import { baseFontSize } from '@/modules/util.js'
   import { settings } from '@/modules/settings.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { click } from '@/modules/lib/click.js'
 
   export let playbackPaused = true
@@ -81,8 +80,8 @@
   $: paddingTop = (() => {
     const base = (() => {
       if (!active || (!$position.match(/top/i) && !draggingPos.match(/top/i))) return padding
-      if ($page === page.SETTINGS && (!$modal || !modal.length)) return $isLg ? SUPPORTS.isAndroid ? padding : '4rem' : SUPPORTS.isAndroid ? '9rem' : '13rem'
-      return SUPPORTS.isAndroid ? padding : '4rem'
+      if ($page === page.SETTINGS && (!$modal || !modal.length)) return $isLg ? '4rem' : '13rem'
+      return '4rem'
     })()
     return `calc(${base} + ${(!$position.match(/top/i) && !draggingPos.match(/top/i)) ? '0px' : 'var(--safe-area-top)'})`
   })()

@@ -4,7 +4,6 @@
   import NavLink from '@/components/navigation/components/NavLink.svelte'
   import NavBar from '@/components/navigation/components/NavBar.svelte'
   import { status, previousStatus } from '@/modules/networking.js'
-  import { ELECTRON, COMMON } from '@/modules/bridge.js'
   import { fadeIn, fadeOut } from '@/modules/util.js'
   import { ChevronLeft, ChevronRight } from 'lucide-svelte'
   import { settings } from '@/modules/settings.js'
@@ -33,13 +32,6 @@
     }
   })
 
-  /** @type {boolean} */
-  let fullScreen = false
-  ELECTRON.isFullScreen().then(isFullScreen => {
-    fullScreen = isFullScreen
-    ELECTRON.onFullScreen((isFullScreen) => (fullScreen = isFullScreen))
-  })
-
   /** Closes the overflow drawer */
   function closeDrawer() {
     drawerOpen.set(false)
@@ -55,7 +47,7 @@
   <div class='z--1 pointer-events-none h-full bg-dark position-absolute' style='width: var(--sidebar-width)'/>
   <div class='sidebar-overlay z--1 pointer-events-none h-full position-absolute' class:animated={$settings.expandingSidebar} />
   <div class='sidebar-menu h-full d-flex flex-column m-0 pb-5 animate' class:br-10={!$settings.expandingSidebar}>
-    <div class='w-50 top-0 flex-shrink-0 pointer-events-none {$status !== 'online' ? `h-25` : `${COMMON.getPlatformInfo().platform === `darwin` && !fullScreen ? `h-25` : `h-0`}`}' class:status-transition={statusTransition}/>
+    <div class='w-50 top-0 flex-shrink-0 pointer-events-none {$status !== 'online' ? `h-25` : `h-0`}' class:status-transition={statusTransition}/>
     <div class='d-flex justify-content-center z-102' style='width: var(--sidebar-width); margin-top: 1rem !important'>
       <NavLink sidebar={true} center={false} click={goBack} class={`h-auto w-30 ${$canGoBack ? 'active' : ''}`} css='rounded-left-block p-0 m-0'>
         <ChevronLeft size='2.5rem' class='flex-shrink-0 rounded m-0' strokeWidth='2.5' />

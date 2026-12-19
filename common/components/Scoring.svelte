@@ -3,7 +3,6 @@
   import { profiles, sync, getProfileKey } from '@/modules/settings.js'
   import { getMediaMaxEp } from '@/modules/anime/anime.js'
   import { codes, createListener } from '@/modules/util.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { click } from '@/modules/lib/click.js'
   import { writable } from 'simple-store-svelte'
   import { toast } from '@/modules/lib/toast.js'
@@ -200,7 +199,7 @@
     {/if}
   </button>
   {#if Helper.isAuthorized()}
-    <div bind:this={scoringModal} class='modal scoring position-absolute bg-very-dark shadow-lg rounded-3 p-20 z-30 {$showModal ? `visible` : `invisible`} {!previewAnime && !viewAnime ? `banner ${SUPPORTS.isAndroid ? `ml--255` : ``}` : !previewAnime ? `viewAnime` : `previewAnime`} {(!previewAnime || !viewAnime) ? `w-auto h-auto` : ``}' use:click={() => {}}>
+    <div bind:this={scoringModal} class='modal scoring position-absolute bg-very-dark shadow-lg rounded-3 p-20 z-30 {$showModal ? `visible` : `invisible`} {!previewAnime && !viewAnime ? `banner` : !previewAnime ? `viewAnime` : `previewAnime`} {(!previewAnime || !viewAnime) ? `w-auto h-auto` : ``}' use:click={() => {}}>
       <div class='d-flex justify-content-between align-items-center mb-2'>
         <h5 class='font-weight-bold'>List Editor</h5>
         <button type='button' class='btn btn-square d-flex align-items-center justify-content-center' use:click={() => toggleModal({ toggle: false })}><X size='1.7rem' strokeWidth='3'/></button>

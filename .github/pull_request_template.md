@@ -7,12 +7,12 @@
 
 <!-- Mark the relevant option with an "x" -->
 
-- [ ] 🐛 **Fix** — Bug or regression fix (`fix:`)
-- [ ] ✨ **Feature** — New feature or enhancement (`feat:`)
-- [ ] 🧹 **Chore** — Build, CI, or tooling update (`chore:`)
-- [ ] 🧠 **Refactor** — Code improvement without functional change (`refactor:`)
-- [ ] 🧾 **Docs** — Documentation only (`docs:`)
-- [ ] ⚙️ **Other** — Please explain below
+- [ ] 🐛 **Fix** - Bug or regression fix (`fix:`)
+- [ ] ✨ **Feature** - New feature or enhancement (`feat:`)
+- [ ] 🧹 **Chore** - Build, CI, or tooling update (`chore:`)
+- [ ] 🧠 **Refactor** - Code improvement without functional change (`refactor:`)
+- [ ] 🧾 **Docs** - Documentation only (`docs:`)
+- [ ] ⚙️ **Other** - Please explain below
 
 
 ## Platforms Affected

@@ -2,7 +2,6 @@
   import CustomDropdown from '@/components/CustomDropdown.svelte'
   import { ArrowDownUp, Trash2 } from 'lucide-svelte'
   import { sections } from '@/modules/sections.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { click } from '@/modules/lib/click.js'
 
   $: allowedHomeSections = $sections.map(({ title, sort, format }) => [title, sort, format])
@@ -153,9 +152,9 @@
   {/if}
   <div class='d-flex mb-10 w-509 mw-full not-reactive' class:tp={draggingItem === item} role='menuitem' tabindex='-1'>
     <div class='input-group-prepend grab touch-none' class:tp={draggingItem === item} draggable='true' role='button' tabindex='0' data-drag-index={index} aria-label={controlDragging && draggingItemIndex === index ? 'Dragging. Use arrow keys to move, Space or Enter to drop, Escape to cancel' : 'Press Space or Enter to start dragging'}
-         on:dragstart={({ clientY, target }) => { if (!SUPPORTS.isAndroid) { mouseYCoordinate = clientY; draggingItem = item; draggingItemIndex = index; distanceTopGrabbedVsPointer = target.offsetTop - clientY } }}
-         on:drag={e => { if (e.clientY !== 0 && !SUPPORTS.isAndroid) { mouseYCoordinate = clampYCoordinate(e.clientY); hoveredItemIndex = calculateHoverIndexFromY(e.clientY) } }}
-         on:dragend={() => { if (!SUPPORTS.isAndroid) { mouseYCoordinate = null; draggingItem = null; hoveredItemIndex = null } }}
+         on:dragstart={({ clientY, target }) => { mouseYCoordinate = clientY; draggingItem = item; draggingItemIndex = index; distanceTopGrabbedVsPointer = target.offsetTop - clientY }}
+         on:drag={e => { if (e.clientY !== 0) { mouseYCoordinate = clampYCoordinate(e.clientY); hoveredItemIndex = calculateHoverIndexFromY(e.clientY) } }}
+         on:dragend={() => { mouseYCoordinate = null; draggingItem = null; hoveredItemIndex = null }}
          on:touchstart={e => { const touch = e.touches[0]; isDraggingTouch = true; mouseYCoordinate = touch.clientY; draggingItem = item; draggingItemIndex = index; distanceTopGrabbedVsPointer = e.currentTarget.offsetTop - touch.clientY }}
          on:touchmove={e => { if (!isDraggingTouch) return; const touch = e.touches[0]; mouseYCoordinate = clampYCoordinate(touch.clientY); hoveredItemIndex = calculateHoverIndexFromY(touch.clientY) }}
          on:touchend={handleTouchEnd}

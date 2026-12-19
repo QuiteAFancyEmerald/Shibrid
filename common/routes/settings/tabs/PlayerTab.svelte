@@ -87,6 +87,15 @@
     })
   }
 
+  function useMpv() {
+    settings.playerPath = 'mpv'
+    settings.enableExternal = true
+    toast.success('MPV Selected', {
+      description: 'External playback will use the system mpv binary with hardware decoding enabled.',
+      duration: 5_000
+    })
+  }
+
   onMount(() => {
     if (!settings.missingFont || !supportsLocalFonts) removeFont()
     else if (settings.font?.name) {
@@ -205,14 +214,12 @@
     <label for='player-autoplay'>{settings.playerAutoplay ? 'On' : 'Off'}</label>
   </div>
 </SettingCard>
-{#if !SUPPORTS.isAndroid}
   <SettingCard title='Pause On Minimize' description='Pauses/Resumes video playback when minimizing/restoring the app.'>
     <div class='custom-switch fit-content'>
       <input type='checkbox' id='player-pause' bind:checked={settings.playerPause} />
       <label for='player-pause'>{settings.playerPause ? 'On' : 'Off'}</label>
     </div>
   </SettingCard>
-{/if}
 <SettingCard title='Auto-Complete Episodes' description='Automatically marks episodes as complete on AniList or MyAnimeList when you finish watching them. You must be logged in.'>
   <div class='custom-switch fit-content'>
     <input type='checkbox' id='player-autocomplete' bind:checked={settings.playerAutocomplete} />
@@ -226,15 +233,6 @@
       <div class='input-group-append'>
         <span class='input-group-text bg-dark'>%</span>
       </div>
-    </div>
-  </SettingCard>
-{/if}
-{#if SUPPORTS.isAndroid}
-  <SettingCard title='Auto-Fullscreen Playback' description='If playback should automatically enter fullscreen when loading a torrent.'>
-    <div class='custom-switch fit-content'>
-
-      <input type='checkbox' id='player-auto-fullscreen' bind:checked={settings.autoFullscreen} />
-      <label for='player-auto-fullscreen'>{settings.autoFullscreen ? 'On' : 'Off'}</label>
     </div>
   </SettingCard>
 {/if}
@@ -288,6 +286,10 @@
       <div class='input-group-prepend'>
         <button type='button' use:click={() => (settings.playerPath = '')} disabled={!settings.playerPath} class='btn btn-danger btn-square input-group-append px-5 d-flex align-items-center' title='Reset Location'><Eraser size='1.8rem' /></button>
       </div>
+    </div>
+    <div class='d-flex align-items-center gap-10 mt-10'>
+      <button type='button' use:click={useMpv} class='btn btn-secondary btn-sm'>Use system MPV</button>
+      <span class='font-size-12 text-muted'>Adds hardware-decoding and window flags automatically.</span>
     </div>
   </SettingCard>
 {/if}

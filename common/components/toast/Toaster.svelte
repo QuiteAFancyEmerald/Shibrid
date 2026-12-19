@@ -3,7 +3,6 @@
   import { toasts, toast } from '@/modules/lib/toast.js'
   import Toast from '@/components/toast/Toast.svelte'
   import { settings } from '@/modules/settings.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { page, modal } from '@/modules/navigation.js'
   import { fade } from 'svelte/transition'
 
@@ -111,7 +110,7 @@
     class:toaster-bottom-left={position === 'bottom-left'}
     class:toaster-bottom-center={position === 'bottom-center'}
     class:toaster-bottom-right={position === 'bottom-right'}
-    style:--menu-bar={!SUPPORTS.isAndroid ? '4rem' : '0rem'}
+    style:--menu-bar='4rem'
     style:--top-bar={$page === page.SETTINGS && !$isLg ? '7rem' : '0rem'}
     style:--miniplayer-left={(position.endsWith('left') && ($miniplayerPos.trim() === position.replace('-', ' '))) ? '3rem' : '0rem'}
     style:--miniplayer-right={(position.endsWith('right') && ($miniplayerPos.trim() === position.replace('-', ' '))) ? '3rem' : '0rem'}

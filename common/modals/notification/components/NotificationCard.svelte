@@ -12,7 +12,6 @@
   import { click, hoverExit, blurExit } from '@/modules/lib/click.js'
   import { getFlags } from '@/modules/notification/util.js'
   import { loadedTorrent, completedTorrents, seedingTorrents, stagingTorrents, findTorrents } from '@/modules/torrent.js'
-  import { SUPPORTS } from '@/modules/support.js'
 
   /** @type {number} */
   export let index = -1
@@ -99,7 +98,7 @@
   </div>
   <div class='notification-content z-10 w-full'>
     <div class='d-flex'>
-      <p class='notification-title overflow-hidden font-weight-bold my-0 mt-5 mr-10 font-scale-18 {SUPPORTS.isAndroid ? `line-clamp-1` : `line-clamp-2`}'>
+      <p class='notification-title overflow-hidden font-weight-bold my-0 mt-5 mr-10 font-scale-18 line-clamp-2'>
         {notification.title}
       </p>
       <div class='ml-auto d-flex '>

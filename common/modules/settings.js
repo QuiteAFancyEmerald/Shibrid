@@ -3,7 +3,7 @@ import { persisted } from 'svelte-persisted-store'
 import { writable } from 'simple-store-svelte'
 import { toast } from '@/modules/lib/toast.js'
 import { defaults } from '@/modules/util.js'
-import { COMMON, TORRENT, ANDROID } from '@/modules/bridge.js'
+import { COMMON, TORRENT } from '@/modules/bridge.js'
 import Debug from 'debug'
 const debug = Debug('ui:settings')
 
@@ -19,7 +19,6 @@ export const debugStore = persisted('debug', '', { serializer: { parse: e => e, 
  * This is triggered by a `location.reload()` or force reload event.
  */
 window.addEventListener('unload', () => {
-  ANDROID.showSplash()
   TORRENT.reload()
 })
 

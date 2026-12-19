@@ -3,12 +3,10 @@
   import { anilistClient } from '@/modules/providers/anilist/anilist.js'
   import { settings } from '@/modules/settings.js'
   import { mediaCache, fromCache } from '@/modules/cache.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { click, drag } from '@/modules/lib/click.js'
   import SmartImage from '@/components/visual/SmartImage.svelte'
   import AudioLabel from '@/components/AudioLabel.svelte'
   import Scoring from '@/components/Scoring.svelte'
-  import { COMMON } from '@/modules/bridge.js'
   import Helper from '@/modules/providers/helper.js'
   import { Play, Heart } from 'lucide-svelte'
   import { modal } from '@/modules/navigation.js'
@@ -63,7 +61,7 @@
 {/key}
 <div class='gradient-bottom z--1 h-full position-absolute top-0 w-full' />
 <div class='gradient-left z--1 h-full position-absolute top-0 w-800' />
-<img src='./icon_filled.png' class='position-absolute z--1 m-10 p-0 {SUPPORTS.isAndroid || COMMON.getPlatformInfo().platform === `darwin` ? `right-0 mr-20 ${!SUPPORTS.isAndroid ? `d-md-none d-sm-h-block` : ``}` : `left-0 ml-20 d-md-none d-sm-h-block`}' style='width: 4rem; height: 4rem' alt='ico' />
+<img src='./icon_filled.png' class='position-absolute z--1 m-10 p-0 left-0 ml-20 d-md-none d-sm-h-block' style='width: 4rem; height: 4rem' alt='ico' />
 <div class='pl-20 pb-20 justify-content-end d-flex flex-column h-full banner mw-full grab' use:drag={swipeMedia}>
   <div class='text-white font-weight-bold font-scale-40'>
     <span class='cursor-default title overflow-hidden d-inline-block pr-5'>{anilistClient.title(currentStatic)}</span>

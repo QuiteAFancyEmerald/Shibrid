@@ -2,7 +2,6 @@
   import { copyToClipboard } from '@/modules/lib/clipboard.js'
   import { writable } from 'simple-store-svelte'
   import { status } from '@/modules/networking.js'
-  import { SUPPORTS } from '@/modules/support.js'
   import { page } from '@/modules/navigation.js'
   import { COMMON } from '@/modules/bridge.js'
   import { loadedTorrent } from '@/modules/torrent.js'
@@ -94,7 +93,7 @@
       <span class='ml-10'>Watch Together is currently in an <u>experimental</u> state and may behave unexpectedly.</span>
     </div>
     <div class='font-scale-50 font-weight-bold pt-20 mt-20 root'>Watch Together</div>
-    <div class='d-flex flex-row flex-wrap justify-content-center align-items-center h-auto mb-20 pb-20 root position-relative w-full' class:h-full={!SUPPORTS.isAndroid}>
+    <div class='d-flex flex-row flex-wrap justify-content-center align-items-center h-full mb-20 pb-20 root position-relative w-full'>
       <div class='card d-flex flex-column align-items-center w-300 h-300 justify-content-end'>
         <UserPlus size='6rem' class='d-flex align-items-center h-full' />
         <h2 class='font-weight-bold font-scale-34'>Join Lobby</h2>

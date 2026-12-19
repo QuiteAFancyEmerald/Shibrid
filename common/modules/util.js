@@ -1,4 +1,3 @@
-import { SUPPORTS } from '@/modules/support.js'
 import { writable } from 'simple-store-svelte'
 import { cubicOut, cubicIn } from 'svelte/easing'
 import levenshtein from 'js-levenshtein'
@@ -83,7 +82,7 @@ export function normalizeASCII(text) {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
-    .replace(/[–—]/g, '-')
+    .replace(/[–\u2014]/g, '-')
     .replace(/…/g, '...')
     .replace(/\u00A0/g, ' ')
 }
@@ -400,10 +399,7 @@ function replaceSeasonWithWords(text) {
 }
 
 const hyphenRegex = /(\w)-(\w)/g
-// eslint-disable-next-line prefer-regex-literals
-const regex = !SUPPORTS.isAndroid ? new RegExp('[^\\p{L}\\p{N}\\p{Zs}\\p{Pd}]', 'gu')
-  // eslint-disable-next-line no-misleading-character-class
-  : /[^a-zA-Z0-9\s\-\u00C0-\u024F\u0400-\u04FF\u0370-\u03FF\u0600-\u06FF\u0900-\u097F\u4E00-\u9FFF]/g
+const regex = /[^\p{L}\p{N}\p{Zs}\p{Pd}]/gu
 function cleanText(text) {
   if (typeof text !== 'string') return ''
   return replaceSeasonWithWords(text.replace(hyphenRegex, '$1 $2').replace(regex, character => character === '&' ? character : ''))
@@ -761,16 +757,16 @@ export const defaults = {
   torrentPeX: false,
   torrentUTP: false,
   torrentAutoScrape: true,
-  disableStartupTorrent: SUPPORTS.isAndroid,
+  disableStartupTorrent: false,
   torrentPort: 0,
   torrentStreamedDownload: true,
   stageImportedTorrents: false,
   torrentSort: 'seeders',
-  seedingLimit: !SUPPORTS.isAndroid ? 5 : 2,
+  seedingLimit: 5,
   dhtPort: 0,
   missingFont: true,
   maxConns: 50,
-  subtitleRenderHeight: SUPPORTS.isAndroid ? '720' : '0',
+  subtitleRenderHeight: '0',
   subtitleLanguage: 'eng',
   audioLanguage: 'jpn',
   torrentProvider: [],
@@ -787,12 +783,12 @@ export const defaults = {
   },
   enableDoH: false,
   doHURL: 'https://cloudflare-dns.com/dns-query',
-  disableSubtitleBlur: SUPPORTS.isAndroid,
+  disableSubtitleBlur: false,
   enableRPC: 'disabled',
   cards: 'small',
   cardPreview: true,
   cardAudio: false,
-  toggleList: !SUPPORTS.isAndroid,
+  toggleList: true,
   titleLang: 'romaji',
   hideMyAnime: false,
   toasts: 'All',

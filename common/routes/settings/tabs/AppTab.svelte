@@ -138,7 +138,6 @@
     </select>
   </SettingCard>
 {/if}
-{#if !SUPPORTS.isAndroid}
   <SettingCard title='Exit Action' description='Choose the functionality of the close button for the app. You can choose to receive a Prompt to Minimize or Exit, default to Minimize, or default to Exiting the app.'>
     <div>
       <select class='form-control bg-dark mw-150 w-150 text-truncate' bind:value={settings.closeAction}>
@@ -148,7 +147,6 @@
       </select>
     </div>
   </SettingCard>
-{/if}
 <SettingCard title='Offline Sync' description='When enabled, any changes made to your list while offline will be automatically synced to your profile when you reconnect. Disable this if you only want changes to be synced when you have an active connection.'>
   <div class='custom-switch fit-content'>
     <input type='checkbox' id='offline-sync' bind:checked={settings.offlineSync} />
@@ -199,7 +197,7 @@
 </SettingCard>
 
 <h4 class='mb-10 font-weight-bold'>Debug Settings</h4>
-<SettingCard title='Logging Levels' description='Enable logging of specific parts of the app.{!SUPPORTS.isAndroid ? ` These logs are saved to ${COMMON.getPlatformInfo().platform === `win32` ? `%appdata%` : `~/config`}/Shiru/logs/main.log.` : ``}'>
+<SettingCard title='Logging Levels' description='Enable logging of specific parts of the app. These logs are saved to ~/.config/Shiru/logs/main.log.'>
   <select class='form-control bg-dark mw-150 w-150 text-truncate' bind:value={$debugStore}>
     <option value='' selected>None</option>
     <option value='*'>All</option>
@@ -229,12 +227,10 @@
     </ConfirmButton>
   </div>
 </SettingCard>
-{#if !SUPPORTS.isAndroid}
   <SettingCard title='Open Torrent Devtools' description="Open devtools for the detached torrent process, this allows to inspect code execution and memory. DO NOT PASTE ANY CODE IN THERE, YOU'RE LIKELY BEING SCAMMED IF SOMEONE TELLS YOU TO!">
     <button type='button' use:click={() => ELECTRON.openTorrentDevTools()} class='btn btn-primary d-flex align-items-center justify-content-center'><span class='text-truncate'>Open Devtools</span></button>
   </SettingCard>
   <SettingCard title='Open UI Devtools' description="Open devtools for the UI process, this allows to inspect media playback information, rendering performance and more. DO NOT PASTE ANY CODE IN THERE, YOU'RE LIKELY BEING SCAMMED IF SOMEONE TELLS YOU TO!">
     <button type='button' use:click={() => ELECTRON.openDevTools()} class='btn btn-primary d-flex align-items-center justify-content-center'><span class='text-truncate'>Open Devtools</span></button>
   </SettingCard>
-{/if}
 <ChangelogTab {version} class='d-lg-none' />

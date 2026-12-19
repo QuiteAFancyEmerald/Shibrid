@@ -37,18 +37,6 @@ export default class Protocol {
   constructor (window) {
     this.window = window
 
-    app.on('open-url', (event, url) => {
-      event.preventDefault()
-      this.handleProtocol(url)
-    })
-
-    // Ensure .torrent files open properly on (certain versions) of macOS
-    app.on('open-file', (event, path) => {
-      event.preventDefault()
-      if (this.window) this.handleTorrentFile(path)
-      else ipcMain.once('torrent:rendererReady', () => this.handleTorrentFile(path))
-    })
-
     // Handle locally loaded extensions (test extensions)
     protocol.handle('extension', (request) => {
       // Extract path after 'extension://'

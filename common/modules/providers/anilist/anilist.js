@@ -1224,7 +1224,6 @@ class AnilistClient {
       const search = variables.search?.trim()
       if (search) {
         const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2018\u2019]/g, '').replace(/[\u2010-\u2015]/g, '-').replace(/\band\b/g, '&')
-        // Avoid Unicode-property regex requirements on older Android WebViews.
         const tokenize = text => text.split(/[\s\u0021-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007E]+/).filter(Boolean)
         this.titleSearchCache ||= new WeakMap()
         const candidates = media.map(media => {

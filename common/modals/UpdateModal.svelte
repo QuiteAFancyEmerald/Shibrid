@@ -3,7 +3,6 @@
   import { writable } from 'simple-store-svelte'
   import { version } from '@/modules/appInfo.js'
   import { TriangleAlert, CloudAlert, ExternalLink, Flame, Sparkles, Info } from 'lucide-svelte'
-  import { SUPPORTS } from '@/modules/support.js'
   import UpdatelogSk from '@/components/skeletons/UpdatelogSk.svelte'
   import SoftModal from '@/components/modals/SoftModal.svelte'
   import ErrorCard from '@/components/cards/ErrorCard.svelte'
@@ -59,8 +58,8 @@
   }
 
   COMMON.onUpdateAvailable((version) => {
-    if (!SUPPORTS.isAndroid && !manualInstall && updateState.value !== 'ready') updateState.value = 'downloading'
-    if (SUPPORTS.isAndroid || manualInstall) updateReady(version)
+    if (manualInstall) updateReady(version)
+    else if (updateState.value !== 'ready') updateState.value = 'downloading'
   })
   COMMON.onUpdateDownloaded((version) => updateReady(version))
   function updateReady(version) {
@@ -68,10 +67,10 @@
       updateVersion.set(version)
       if (settings.value.updateVersion !== version) {
         updateState.value = 'ready'
-        if (settings.value.systemNotify || SUPPORTS.isAndroid) {
+        if (settings.value.systemNotify) {
           COMMON.notify({
             title: 'Update Available!',
-            message: `An update to v${version}${semver.prerelease(version) ? ' (Nightly)' : ''} ${SUPPORTS.isAndroid || manualInstall ? 'is available for download and installation' : 'has been downloaded and is ready for installation'}.`,
+            message: `An update to v${version}${semver.prerelease(version) ? ' (Nightly)' : ''} ${manualInstall ? 'is available for download and installation' : 'has been downloaded and is ready for installation'}.`,
             button: [{ text: 'Update Now', activation: 'shiru://update/' }, { text: `What's New`, activation: 'shiru://changelog/' }],
             activation: {
               type: 'protocol',
@@ -113,7 +112,7 @@
     if (updating) return
     updating = true
     updatePromise = createDeferred()
-    const id = toast.loading(manualInstall ? 'Opening Download' : SUPPORTS.isAndroid ? 'Downloading Update' : 'Preparing Update', { duration: Infinity, description: manualInstall ? 'Opening the download page in your browser...' : SUPPORTS.isAndroid ? 'Please wait while the latest version is downloaded...' : 'Please wait while the update is applied. The app will restart automatically...', force: true })
+    const id = toast.loading(manualInstall ? 'Opening Download' : 'Preparing Update', { duration: Infinity, description: manualInstall ? 'Opening the download page in your browser...' : 'Please wait while the update is applied. The app will restart automatically...', force: true })
     updatePromise.promise.then(() => {
       toast.success(manualInstall ? 'Download Opened' : 'Update Complete', {
         id,
@@ -122,11 +121,11 @@
         description: manualInstall ? 'The download page has been opened in your browser.' : 'Update was successfully applied. The app will now restart...'
       })
     }).catch(() => {
-      toast.error(manualInstall ? 'Download Failed' : SUPPORTS.isAndroid ? 'Update Aborted' : 'Update Failed', {
+      toast.error(manualInstall ? 'Download Failed' : 'Update Failed', {
         id,
         force: true,
         duration: 15_000,
-        description: manualInstall ? 'Failed to open the download page.' : SUPPORTS.isAndroid ? 'Update was not installed. The process was cancelled or an error occurred.' : 'Something went wrong during the update process!'
+        description: manualInstall ? 'Failed to open the download page.' : 'Something went wrong during the update process!'
       })
     })
     COMMON.quitAndInstall()
@@ -139,12 +138,10 @@
     if (aborted) $updateState = 'aborted'
     updatePromise.reject()
   })
-
-  const deliveryText = 'This update was delivered directly from the GitHub release. If you originally downloaded this app from F-Droid or IzzyOnDroid, note that updating through this method bypasses the extra review and screening normally conducted by those platforms.'
 </script>
 
 <SoftModal class='m-0 d-flex flex-column bg-very-dark scrollbar-none vp-md-wh-4-3 border-md w-full h-full rounded-md-10 p-md-mwh-safe-area' css='z-105 m-0 p-0 modal-soft-ellipse' innerCss='m-0 p-0' showModal={$modal[modal.UPDATE_PROMPT]} close={() => {}} id={modal.UPDATE_PROMPT}>
-  <div class='update-header bg-very-dark px-20 px-md-40 mt-md-15 mb-1 pb-15 border-bottom' class:mt-15={!SUPPORTS.isAndroid}>
+  <div class='update-header bg-very-dark px-20 px-md-40 mt-15 mb-md-1 pb-15 border-bottom'>
     <div class='text-muted w-full mt-20 mt-md-0'>
       <div class='d-flex align-items-center mb-10'>
         <Sparkles class='mr-15 text-white' size='3.6rem' strokeWidth='2'/>
@@ -171,7 +168,7 @@
     </div>
   </div>
   {#await getChangelog($updateVersion)}
-    <UpdatelogSk {deliveryText} />
+    <UpdatelogSk />
   {:then changelog}
     {@const isLesser = changelog?.preVersion && semver.lt($version, changelog.preVersion)}
     <div class='pt-20 px-20 px-md-40 overflow-y-auto'>
@@ -199,8 +196,6 @@
             <strong class='d-block mb-5'>Manual Update Required</strong>
             {#if platformInfo.flatpak}
               <div>This app is running as a Flatpak, automatic updates are not supported directly in the app. You can manually download and install the new version directly from the releases page.</div>
-            {:else if platformInfo.platform === 'darwin'}
-              <div>Automatic updates are not supported on macOS at this time. You can manually download and install the new version directly from the releases page.</div>
             {:else}
               <div>Automatic updates are disabled for this build. Download the new AppImage from the releases page, replace the current file, and restart the app.</div>
             {/if}
@@ -216,7 +211,7 @@
           <Changelog class='ml-10' body={changelog.entry.body} />
         </div>
       {:else}
-        <ErrorCard promise={{ errors: [{ message: 'changelog unavailable' }] }} containerClass='h-auto pt-60 {SUPPORTS.isAndroid ? `pb-60` : `pb-0`}' />
+        <ErrorCard promise={{ errors: [{ message: 'changelog unavailable' }] }} containerClass='h-auto pt-60 pb-0' />
       {/if}
       {#if changelog?.nightlies?.length > 0}
         <hr class='my-20'/>
@@ -232,15 +227,14 @@
         </div>
       {/if}
       <div class='mt-10 mb-20'><span class='custom-link font-weight-bold d-none' class:d-flex={changelog?.entry?.url} use:click={() => COMMON.openURI(changelog.entry.url)}>View Release <ExternalLink class='ml-10' size='1.8rem' /></span></div>
-      <div class='mt-30 mb-20 font-italic' class:d-none={!SUPPORTS.isAndroid}>{deliveryText}</div>
     </div>
   {:catch}
-    <UpdatelogSk {deliveryText} />
+    <UpdatelogSk />
   {/await}
   <div class='mt-auto border-top px-40'>
     <div class='d-flex my-20 flex-column-reverse flex-md-row font-enlarge-14 gap-10'>
       <button class='btn btn-close font-weight-bold rounded-2 w-full py-10 h-auto py-md-2 w-md-auto px-md-30' type='button' disabled={updating} on:click={() => close(true)}>Not now</button>
-      <button class='btn btn-secondary update-button position-relative overflow-hidden border-0 text-dark font-weight-bold ml-md-auto rounded-2 w-full py-10 h-auto py-md-2 w-md-auto px-md-30' type='button' disabled={updating} on:click={confirm} style={updating && $updateProgress > 0 ? `--update-progress: ${$updateProgress}%` : ''}>{manualInstall ? 'Manually Download' : SUPPORTS.isAndroid && $updateState !== 'aborted' ? (!updating ? 'Download' : 'Downloading...') : (!updating ? 'Update' : 'Updating...')}</button>
+      <button class='btn btn-secondary update-button position-relative overflow-hidden border-0 text-dark font-weight-bold ml-md-auto rounded-2 w-full py-10 h-auto py-md-2 w-md-auto px-md-30' type='button' disabled={updating} on:click={confirm} style={updating && $updateProgress > 0 ? `--update-progress: ${$updateProgress}%` : ''}>{manualInstall ? 'Manually Download' : !updating ? 'Update' : 'Updating...'}</button>
     </div>
   </div>
 </SoftModal>

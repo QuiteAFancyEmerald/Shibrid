@@ -617,7 +617,7 @@ export class DebridManager extends EventEmitter {
       const reader = upstream.body.getReader()
       const iterator = responseBodyIterator(reader, controller.signal)
 
-      // FORK PATCH (debrid-only): mirror webtorrent/lib/server.js:153-159 — offer
+      // FORK PATCH (debrid-only): mirror webtorrent/lib/server.js:153-159 - offer
       // the byte stream being served to subscribed matroska parsers, which wrap it
       // in `parseStream` to extract real-time subtitle packets. metadata.js's
       // transform guarantees the exact served bytes still reach the player even

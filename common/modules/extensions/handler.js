@@ -5,7 +5,6 @@ import { anitomyscript, getAniMappings, getMediaMaxEp } from '@/modules/anime/an
 import { checkForZero } from '@/components/MediaHandler.svelte'
 import { status } from '@/modules/networking.js'
 import { extensionManager } from '@/modules/extensions/manager.js'
-import { SUPPORTS } from '@/modules/support.js'
 import { TORRENT } from '@/modules/bridge.js'
 import AnimeResolver from '@/modules/anime/animeresolver.js'
 import { cache, caches } from '@/modules/cache.js'
@@ -71,8 +70,7 @@ export async function getTorrentResults({ media, episode, batch, movie, resoluti
     mvdbAid,
     titles: createTitles(media),
     resolution,
-    exclusions: settings.value.enableExternal ? [] : exclusions,
-    isAndroid: SUPPORTS.isAndroid
+    exclusions: settings.value.enableExternal ? [] : exclusions
   }
 
   return queryExtensions('torrent', options, { movie, batch }, async (results) => {

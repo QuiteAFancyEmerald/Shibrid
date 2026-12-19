@@ -25,7 +25,7 @@ export default class Updater {
   destroyed = false
   hasUpdate = false
   downloading = false
-  isManualInstall = process.platform === 'darwin' || process.platform === 'linux' || !!process.env.FLATPAK_ID || !!process.env.PORTABLE_EXECUTABLE_FILE
+  isManualInstall = true
 
   window
   torrentWindow
@@ -44,7 +44,7 @@ export default class Updater {
     // FORK PATCH: update feed targets QuiteAFancyEmerald/Shibrid, and checks
     // stay completely inert unless they are enabled in Settings → Fork. Even when
     // enabled, this AppImage is a "manual install" to electron-updater, so it
-    // only notifies and links the releases page — it can never self-replace.
+    // only notifies and links the releases page - it can never self-replace.
     if (getForkSettings().updatePolicy !== 'fork') {
       this.destroyed = true
       return

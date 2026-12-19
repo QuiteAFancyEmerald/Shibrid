@@ -19,7 +19,7 @@
     const saved = (await COMMON.forkSettingsSet?.({ netGuard: value })) ?? null
     netGuard = saved?.netGuard !== false
     toast.success('Fork Setting Saved', {
-      description: `Mullvad requirement ${netGuard ? 'enabled' : 'disabled'} — takes effect the next time the app starts.`
+      description: `Mullvad requirement ${netGuard ? 'enabled' : 'disabled'} - takes effect the next time the app starts.`
     })
   }
 
@@ -27,13 +27,13 @@
     updatePolicy = value === 'fork' ? 'fork' : 'off'
     await COMMON.forkSettingsSet?.({ updatePolicy })
     toast.success('Fork Setting Saved', {
-      description: `Update checks ${updatePolicy === 'fork' ? 'enabled for QuiteAFancyEmerald/Shibrid (notify + releases link only)' : 'disabled — this build stays frozen'} — takes effect the next time the app starts.`
+      description: `Update checks ${updatePolicy === 'fork' ? 'enabled for QuiteAFancyEmerald/Shibrid (notify + releases link only)' : 'disabled - this build stays frozen'} - takes effect the next time the app starts.`
     })
   }
 </script>
 
 <h4 class='mb-10 font-weight-bold'>Fork Settings</h4>
-<SettingCard title='About This Build' description='This app is a local fork of Shiru (RockinChaos/Shiru), built from the gabrieljcodes/Shiru branch feat/debrid-and-hayase-v2 — gabrieljcodes&#39; PR #185 &quot;feat(debrid): add extensible debrid support with TorBox provider&quot;. On top of that PR: AllDebrid and Real-Debrid provider support, Always Debrid P2P blocking, disabled session restore, a Mullvad exit-node requirement, and opt-in update checks.'>
+<SettingCard title='About This Build' description='This app is a local fork of Shiru (RockinChaos/Shiru), built from the gabrieljcodes/Shiru branch feat/debrid-and-hayase-v2 - gabrieljcodes&#39; PR #185 &quot;feat(debrid): add extensible debrid support with TorBox provider&quot;. On top of that PR: AllDebrid and Real-Debrid provider support, Always Debrid P2P blocking, disabled session restore, a Mullvad exit-node requirement, and opt-in update checks.'>
   <div class='d-flex gap-10'>
     <button
       type='button'
@@ -56,14 +56,14 @@
   </div>
 </SettingCard>
 
-<SettingCard title='Require Mullvad Connection' description='Only allow this app to run while your traffic actually exits through Mullvad — a Tailscale exit node (default route via tailscale0) or a Mullvad app tunnel. Otherwise the app refuses to launch, and it closes itself if the tunnel is lost mid-session. Takes effect on app restart.'>
+<SettingCard title='Require Mullvad Connection' description='Only allow this app to run while your traffic actually exits through Mullvad - a Tailscale exit node (default route via tailscale0) or a Mullvad app tunnel. Otherwise the app refuses to launch, and it closes itself if the tunnel is lost mid-session. Takes effect on app restart.'>
   <div class='custom-switch fit-content'>
     <input type='checkbox' id='fork-net-guard' checked={netGuard} on:change={e => saveNetGuard(e.currentTarget.checked)} />
     <label for='fork-net-guard' aria-label='Require Mullvad Connection'></label>
   </div>
 </SettingCard>
 
-<SettingCard title='Update Checks' description='Off keeps this build frozen — it never checks for anything. Enabled, the app checks the QuiteAFancyEmerald/Shibrid releases feed and shows an update notification linking the release page; it never installs or replaces anything on its own. Takes effect on app restart.'>
+<SettingCard title='Update Checks' description='Off keeps this build frozen - it never checks for anything. Enabled, the app checks the QuiteAFancyEmerald/Shibrid releases feed and shows an update notification linking the release page; it never installs or replaces anything on its own. Takes effect on app restart.'>
   <select class='form-control bg-dark mw-220 w-220 text-truncate' value={updatePolicy} on:change={e => saveUpdatePolicy(e.currentTarget.value)}>
     <option value='off'>Off (Frozen Build)</option>
     <option value='fork'>Fork (QuiteAFancyEmerald/Shibrid)</option>

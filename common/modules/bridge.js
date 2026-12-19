@@ -75,22 +75,6 @@ const commonDefaults = {
   onProviderToken: noopVoid,
   onRequestPlay: noopVoid
 }
-const androidDefaults = {
-  exit: noopVoid,
-  showSplash: noopVoid,
-  toast: noopAsyncVoid,
-  onBackButton: noopVoid,
-  onAppStateChange: noopAsyncVoid,
-  onPictureInPictureModeChanged: noopAsyncVoid,
-  onMediaAction: noopAsyncVoid,
-  setMediaSession: noopVoid,
-  exitPiP: noopAsyncVoid,
-  hideStatusBar: noopVoid,
-  /** @param {'LIGHT' | 'DARK'} style */
-  setSystemStyle: (style = 'LIGHT') => {},
-  requestFileAccess: async () => ({ granted: true }),
-  launchExternal: noopAsyncVoid
-}
 const electronDefaults = {
   exit: noopVoid,
   cacheFlushed: noopVoid,
@@ -121,5 +105,4 @@ const electronDefaults = {
 
 export const TORRENT = window.torrent || torrentDefaults
 export const COMMON = window.common || commonDefaults
-export const ANDROID = window.android || androidDefaults
 export const ELECTRON = window.electron || electronDefaults

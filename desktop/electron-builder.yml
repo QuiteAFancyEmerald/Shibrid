@@ -20,16 +20,14 @@ protocols:
   schemes:
     - shiru
     - magnet
-# FORK PATCH: Linux x64 AppImage is the only supported target for this fork —
-# Windows (nsis/portable), macOS (dmg/zip), deb and flatpak target configs
-# were removed.
+# FORK PATCH: Linux x64 AppImage is the only configured target for this fork.
 files:
   - build/**/*
   - "!node_modules/**/*.{mk,a,o,h}"
 directories:
   buildResources: buildResources
 asarUnpack: "**/*.node"
-# FORK PATCH: the appimage "toolset" (1.0.3) packaged stale staging snapshots —
+# FORK PATCH: the appimage "toolset" (1.0.3) packaged stale staging snapshots -
 # dropping it makes electron-builder use the synchronous packager over the
 # freshly-built linux-unpacked output.
 linux:

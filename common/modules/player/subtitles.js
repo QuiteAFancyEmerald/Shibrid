@@ -40,7 +40,7 @@ export default class Subtitles {
     this.tracksReady = false
     this._tracksString = []
     this._stylesMap = []
-    this.fonts = ['/Roboto.ttf', './NotoSansCJK.otf']
+    this.fonts = ['/Roboto.ttf', './NotoSansCJK.woff2']
     this.renderer = null
     this.parsed = false
     this.stream = null
@@ -205,16 +205,14 @@ export default class Subtitles {
         fallbackFont: settings.value.font?.name || 'roboto medium',
         availableFonts: {
           'roboto medium': './Roboto.ttf',
-          'noto sans cjk regular': './NotoSansCJK.otf'
+          'noto sans cjk regular': './NotoSansCJK.woff2'
         },
         workerUrl: new URL('jassub/dist/jassub-worker.js', import.meta.url).toString(),
         wasmUrl: new URL('jassub/dist/jassub-worker.wasm', import.meta.url).toString(),
-        legacyWasmUrl: SUPPORTS.isAndroid ? new URL('jassub/dist/jassub-worker.wasm.js', import.meta.url).toString() : undefined,
         modernWasmUrl: new URL('jassub/dist/jassub-worker-modern.wasm', import.meta.url).toString(),
         useLocalFonts: settings.value.missingFont,
         dropAllBlur: settings.value.disableSubtitleBlur
       }
-      if (SUPPORTS.isAndroid) JASSUB._hasBitmapBug = true
       this.renderer = new JASSUB(options)
       this.renderer?.setDefaultFont('noto sans cjk regular')
     }

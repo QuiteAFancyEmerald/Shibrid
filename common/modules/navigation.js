@@ -1,4 +1,4 @@
-import { COMMON, ELECTRON, ANDROID } from '@/modules/bridge.js'
+import { COMMON, ELECTRON } from '@/modules/bridge.js'
 import { settings } from '@/modules/settings.js'
 import { writable } from 'simple-store-svelte'
 import { cache } from '@/modules/cache.js'
@@ -283,34 +283,6 @@ class HistoryManager {
   canGoForward = writable(false)
 
   constructor() {
-    let exitApp = null
-    ANDROID.onBackButton(() => {
-      debug('Android back button pressed', JSON.stringify({ canGoBack: canGoBack.value, exitApp: exitApp, currentIndex: this.currentIndex, historyLength: this.history.length }))
-      if (document.fullscreenElement) {
-        debug('Back was pressed while in fullscreen, skipping navigation and exiting fullscreen...')
-        document.exitFullscreen()
-        return
-      } else if (drawerOpen.value) {
-        drawerOpen.set(false)
-        return
-      }
-
-      if (canGoBack.value) this.goBack()
-      else if (exitApp) {
-        debug('Second back press detected, minimizing app')
-        clearTimeout(exitApp)
-        exitApp = null
-        ANDROID.exit()
-      } else {
-        debug('First back press, setting minimize timeout')
-        ANDROID.toast('Press back again to exit')
-        exitApp = setTimeout(() => {
-          debug('Resetting minimize timeout it has been 1000ms')
-          exitApp = null
-        }, 2_000)
-        exitApp?.unref?.()
-      }
-    })
     window.addEventListener('mouseup', (event) => {
       if (event.button === 3) {
         debug('Mouse back button pressed')

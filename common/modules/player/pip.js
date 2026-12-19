@@ -1,6 +1,4 @@
 import { writable } from 'simple-store-svelte'
-import { SUPPORTS } from '@/modules/support.js'
-import { ANDROID } from '@/modules/bridge.js'
 import Debug from 'debug'
 const debug = Debug('ui:pip')
 
@@ -26,20 +24,6 @@ export default class PiP {
       if (!this.cleanup) this.#pip.set(false)
     }
     video.addEventListener('leavepictureinpicture', this.leavePictureInPicture)
-    let destroyed = false
-    let pictureInPictureListener
-    ANDROID.onPictureInPictureModeChanged?.(isInPictureInPictureMode => {
-      if (destroyed) return
-      this.#pip.set(isInPictureInPictureMode)
-      if (!this.#pip.value && document.fullscreenElement) document.exitFullscreen()
-    })?.then?.(listener => {
-      if (destroyed) listener?.remove()
-      else pictureInPictureListener = listener
-    })
-    this.removeListener = () => {
-      destroyed = true
-      pictureInPictureListener?.remove()
-    }
     return {
       update: ({ subs, deband, container, paused }) => this.update(video, subs, deband, container, paused),
       destroy: () => this.destroy()
@@ -76,7 +60,7 @@ export default class PiP {
 
   togglePopout() {
     if (this.#destroyed || !this.video?.readyState) return
-    if (!this.subs?.renderer || SUPPORTS.isAndroid) {
+    if (!this.subs?.renderer) {
       if (this.video !== document.pictureInPictureElement) {
         this.cleanup?.()
         this.#requestPictureInPicture(this.video).catch(e => {
@@ -189,7 +173,6 @@ export default class PiP {
 
   destroy() {
     this.#destroyed = true
-    this.removeListener?.()
     this.video?.removeEventListener('leavepictureinpicture', this.leavePictureInPicture)
     this.cleanup?.()
     if (this.video) this.#exitPictureInPicture(this.video)

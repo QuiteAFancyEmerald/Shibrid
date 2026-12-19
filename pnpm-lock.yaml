@@ -258,9 +258,6 @@ importers:
       '@fontsource-variable/nunito':
         specifier: ^5.3.0
         version: 5.3.0
-      '@rockinchaos/private-ip':
-        specifier: ^3.2.0
-        version: 3.2.0
       anitomyscript:
         specifier: github:RockinChaos/anitomyscript#42290c4b3f256893be08a4e89051f448ff5e9d00
         version: https://codeload.github.com/RockinChaos/anitomyscript/tar.gz/42290c4b3f256893be08a4e89051f448ff5e9d00
@@ -321,18 +318,12 @@ importers:
       svelte-persisted-store:
         specifier: ^0.12.0
         version: 0.12.0(svelte@4.2.20)
-      tldts:
-        specifier: ^7.4.28
-        version: 7.5.4
       video-deband:
         specifier: ^1.0.9
         version: 1.0.9
 
   desktop:
     dependencies:
-      '@paymoapp/electron-shutdown-handler':
-        specifier: ^1.2.0
-        version: 1.2.0
       '@xhayper/discord-rpc':
         specifier: 1.3.4
         version: 1.3.4(patch_hash=bf4d75980edcb02a75b239adcb24ef2d15e46bc139a2869fe0c66801237a4370)(bufferutil@4.1.0)(utf-8-validate@6.0.6)
@@ -340,9 +331,6 @@ importers:
         specifier: ^2.5.3
         version: 2.5.3
     devDependencies:
-      '@electron/notarize':
-        specifier: ^3.1.2
-        version: 3.1.2(supports-color@10.2.2)
       client:
         specifier: workspace:*
         version: link:../client
@@ -381,9 +369,6 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
-
-  '@chainsafe/is-ip@2.1.0':
-    resolution: {integrity: sha512-KIjt+6IfysQ4GCv66xihEitBjvhU/bixbbbFxdJ1sqCp4uJ0wuZiYBPhksZoy4lfaF0k9cwNzY5upEW/VWdw3w==}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -434,10 +419,6 @@ packages:
   '@electron/notarize@2.5.0':
     resolution: {integrity: sha512-jNT8nwH1f9X5GEITXaQ8IF/KdskvIkOFfB2CvwumsveVidzpSc+mvhhTMdAGSYF3O+Nq49lJ7y+ssODRXu06+A==}
     engines: {node: '>= 10.0.0'}
-
-  '@electron/notarize@3.1.2':
-    resolution: {integrity: sha512-S/EH6W/GTe3XiD4oYHW+6xuUWZWjc9F5gayMrNdmRLv7qG9KRYmYE26+RDgC1hYUZVY3qLpa1VftxuL+sL5VQg==}
-    engines: {node: '>= 22.12.0'}
 
   '@electron/osx-sign@1.3.3':
     resolution: {integrity: sha512-KZ8mhXvWv2rIEgMbWZ4y33bDHyUKMXnx4M0sTyPNK/vcB81ImdeY9Ggdqy0SWbMDgmbqyQ+phgejh6V3R2QuSg==}
@@ -868,10 +849,6 @@ packages:
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
 
-  '@paymoapp/electron-shutdown-handler@1.2.0':
-    resolution: {integrity: sha512-5mQE21J880AI9KWvAAzstaIEPjKBn8iQvM1Hk4H+jwiV5iVHL8N6M7EZXXnOplOnJPul64xY3/TDNp8IfYAkOw==}
-    engines: {node: '>=20.11'}
-
   '@peculiar/asn1-cms@2.7.0':
     resolution: {integrity: sha512-hew63shtzzvBcSHbhm+cyAmKe6AIfinT9hzEqSPjDC6opTTMKmTkQ0gHuN2KsWlvqiKw1S/fS94fhag/FJkioQ==}
 
@@ -952,10 +929,6 @@ packages:
   '@rockinchaos/matroska-metadata@https://codeload.github.com/RockinChaos/matroska-metadata/tar.gz/51df7d575b6390fef51def2673acdf44a3fbe251':
     resolution: {gitHosted: true, integrity: sha512-Qw+2HfWp6ruk1NqioCXEe8zvTSCBr8o27SwRWWAfqeV/CKS+L6jwvSAbDiwMRct1ECdbwhWJp1RtPPUHluE41w==, tarball: https://codeload.github.com/RockinChaos/matroska-metadata/tar.gz/51df7d575b6390fef51def2673acdf44a3fbe251}
     version: 1.1.2
-
-  '@rockinchaos/private-ip@3.2.0':
-    resolution: {integrity: sha512-NeOcHyIoOwO/AvU+Hi5s08eH82i+4EZtlY+6oASSTbt7IHwwsd0WLafUgqadJ5WpnofB4Vss0egxxShUFgZzCQ==}
-    engines: {node: '>=18'}
 
   '@sapphire/async-queue@1.5.5':
     resolution: {integrity: sha512-cvGzxbba6sav2zZkH8GPf2oGk9yYoD5qrNWdu9fRehifgnFZJMV+nuy2nON2roRO4yQQ+v7MK/Pktl/HgfsUXg==}
@@ -2408,10 +2381,6 @@ packages:
     resolution: {integrity: sha512-/+S6j4E9AHvW9SWMSEY9Xfy66O5PWvVEJ08O0y5JGyEKQpojb0K0GKpz/v5HJ/G0vi3D2sjGK78119oXZeE0qA==}
     engines: {node: '>= 12'}
 
-  ip-regex@5.0.0:
-    resolution: {integrity: sha512-fOCG6lhoKKakwv+C6KdsOnGvgXnmgfmp0myi3bcNwj3qfwPAxRKWEuFhvEFF7ceYIz6+1jRZ+yguLFAmUNPEfw==}
-    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
-
   ip-set@3.0.0:
     resolution: {integrity: sha512-EkKzllMFYKMHOoeNxM8v10IJM2n9K6L3ruaQx4A/5RrkOInV8cjp9IwkVU0/cpzwwkq1zGNudrAdCjSR97Rf5w==}
     engines: {node: '>=18'}
@@ -2429,10 +2398,6 @@ packages:
 
   ipaddr.js@2.4.0:
     resolution: {integrity: sha512-9VGk3HGanVE6JoZXHiCpnGy5X0jYDnN4EA4lntFPj+1vIWlFhIylq2CrrCOJH9EAhc5CYhq18F2Av2tgoAPsYQ==}
-    engines: {node: '>= 10'}
-
-  ipaddr.js@2.5.0:
-    resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
     engines: {node: '>= 10'}
 
   is-docker@3.0.0:
@@ -3683,13 +3648,6 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
-  tldts-core@7.5.4:
-    resolution: {integrity: sha512-9+4zWtKEDZ3V3FoZ1B97rv+5z5oqp7yeXGVze3CxgQ+CJro9do9DCPD00wxstYZDXDMXsurkBerFfiB6GYtPbA==}
-
-  tldts@7.5.4:
-    resolution: {integrity: sha512-Rn2ABgjHZrA+jzqom5zhxA0hLohzYrIgfCPyhpTUxqsUrcsBYuab49LseR9waB9Jr8/MxdodvMHA91oRiGLO3Q==}
-    hasBin: true
-
   tmp-promise@3.0.3:
     resolution: {integrity: sha512-RwM7MoPojPxsOBYnyd2hy0bxtIlVrihNs9pj5SUvY8Zz1sQcQG2tG1hSr8PDxfgEB8RNKDhqbIlroIarSNDNsQ==}
 
@@ -4082,8 +4040,6 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@chainsafe/is-ip@2.1.0': {}
-
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
@@ -4159,13 +4115,6 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       fs-extra: 9.1.0
-      promise-retry: 2.0.1
-    transitivePeerDependencies:
-      - supports-color
-
-  '@electron/notarize@3.1.2(supports-color@10.2.2)':
-    dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
       promise-retry: 2.0.1
     transitivePeerDependencies:
       - supports-color
@@ -4567,10 +4516,6 @@ snapshots:
 
   '@noble/hashes@1.8.0': {}
 
-  '@paymoapp/electron-shutdown-handler@1.2.0':
-    dependencies:
-      node-gyp-build: 4.8.4
-
   '@peculiar/asn1-cms@2.7.0':
     dependencies:
       '@peculiar/asn1-schema': 2.7.0
@@ -4710,13 +4655,6 @@ snapshots:
       fast-readable-async-iterator: 2.0.0
       pako: 3.0.3
       uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
-
-  '@rockinchaos/private-ip@3.2.0':
-    dependencies:
-      '@chainsafe/is-ip': 2.1.0
-      ip-regex: 5.0.0
-      ipaddr.js: 2.5.0
-      netmask: 2.1.1
 
   '@sapphire/async-queue@1.5.5': {}
 
@@ -6462,8 +6400,6 @@ snapshots:
 
   ip-address@10.2.0: {}
 
-  ip-regex@5.0.0: {}
-
   ip-set@3.0.0:
     dependencies:
       ip-address: 10.2.0
@@ -6475,8 +6411,6 @@ snapshots:
   ipaddr.js@2.0.1: {}
 
   ipaddr.js@2.4.0: {}
-
-  ipaddr.js@2.5.0: {}
 
   is-docker@3.0.0: {}
 
@@ -7760,12 +7694,6 @@ snapshots:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.4)
       picomatch: 4.0.4
-
-  tldts-core@7.5.4: {}
-
-  tldts@7.5.4:
-    dependencies:
-      tldts-core: 7.5.4
 
   tmp-promise@3.0.3:
     dependencies:

@@ -48,7 +48,7 @@
         : data.progress === 1 ? 'Seeding'
           : data.size && (data.downloadSpeed || data.uploadSpeed) ? 'Downloading'
             : !(data.downloadSpeed || data.uploadSpeed) && data.eta > 1000 && data.eta < Infinity && data.progress < 1 && !settings.value.torrentStreamedDownload ? 'Scanning'
-              : data.name ? 'Stalled' : '—'
+              : data.name ? 'Stalled' : '-'
 
   /**
    * Determines whether the media in this torrent has been fully watched.
@@ -148,12 +148,12 @@
               {/if}
             </div>
           {/if}
-          <div class='font-scale-14 text-muted line-2 overflow-hidden' title={cleanName}>{cleanName || '—'}</div>
+          <div class='font-scale-14 text-muted line-2 overflow-hidden' title={cleanName}>{cleanName || '-'}</div>
         </div>
       </div>
 
-      <div class='p-5 d-none d-md-block font-weight-semi-bold align-self-center' class:watched>{data.resolving ? '—' : fastPrettyBytes(data.size)}</div>
-      <div class='p-5 font-weight-semi-bold align-self-center' class:watched>{progressPct != null ? `${Number(progressPct)}%` : '—'}</div>
+      <div class='p-5 d-none d-md-block font-weight-semi-bold align-self-center' class:watched>{data.resolving ? '-' : fastPrettyBytes(data.size)}</div>
+      <div class='p-5 font-weight-semi-bold align-self-center' class:watched>{progressPct != null ? `${Number(progressPct)}%` : '-'}</div>
       <div class='p-5 font-weight-semi-bold align-self-center' class:watched>
         <span class='dot mr-sm-5 d-inline-block flex-shrink-0'
               style:--dot-color={
@@ -168,21 +168,21 @@
         <span class='d-none d-sm-inline'>{statusLabel}</span>
       </div>
       <div class='p-5 d-none d-md-block font-weight-semi-bold align-self-center' class:watched>
-        {(data.ratio > 0 && ((Math.ceil(data.ratio * 100) / 100)?.toFixed(2))) || (!completed && data.name && (data.progress ? ((Math.ceil((data.ratio || 0) * 100) / 100)?.toFixed(2)) : '0.00')) || (data.incomplete && (!data.missing_pieces || (data.progress && data.progress < 1)) ? '0.01' : '—')}
+        {(data.ratio > 0 && ((Math.ceil(data.ratio * 100) / 100)?.toFixed(2))) || (!completed && data.name && (data.progress ? ((Math.ceil((data.ratio || 0) * 100) / 100)?.toFixed(2)) : '0.00')) || (data.incomplete && (!data.missing_pieces || (data.progress && data.progress < 1)) ? '0.01' : '-')}
         <span class='text-muted text-nowrap' class:d-none={(!(data.ratio > 0) && completed && (!data.incomplete || (data.missing_pieces && !(data.progress && data.progress < 1)))) || !data.name}>{` (${ratioType(data.ratio || 0, data.progress)})`}</span>
       </div>
 
-      <div class='p-5 d-lg-none font-weight-semi-bold align-self-center' class:watched>{completed ? '—' : `${fastPrettyBytes(data.progress === 1 ? data.uploadSpeed || data.downloadSpeed || 0 : data.downloadSpeed || data.uploadSpeed || 0)}/s`}</div>
-      <div class='p-5 d-none d-lg-block font-weight-semi-bold align-self-center' class:watched>{completed ? '—' : `${fastPrettyBytes(data.downloadSpeed || 0)}/s`}</div>
-      <div class='p-5 d-none d-lg-block font-weight-semi-bold align-self-center' class:watched>{completed ? '—' : `${fastPrettyBytes(data.uploadSpeed || 0)}/s`}</div>
+      <div class='p-5 d-lg-none font-weight-semi-bold align-self-center' class:watched>{completed ? '-' : `${fastPrettyBytes(data.progress === 1 ? data.uploadSpeed || data.downloadSpeed || 0 : data.downloadSpeed || data.uploadSpeed || 0)}/s`}</div>
+      <div class='p-5 d-none d-lg-block font-weight-semi-bold align-self-center' class:watched>{completed ? '-' : `${fastPrettyBytes(data.downloadSpeed || 0)}/s`}</div>
+      <div class='p-5 d-none d-lg-block font-weight-semi-bold align-self-center' class:watched>{completed ? '-' : `${fastPrettyBytes(data.uploadSpeed || 0)}/s`}</div>
 
       <div class='p-5 d-none d-sm-block align-self-center' class:watched>
-        <span class='font-weight-semi-bold d-sm-inline d-lg-none' class:watched>{completed ? '—' : data.numPeers || 0}</span>
-        <span class='font-weight-semi-bold d-none d-lg-inline' class:watched>{completed ? '—' : data.numSeeders || 0}</span>
+        <span class='font-weight-semi-bold d-sm-inline d-lg-none' class:watched>{completed ? '-' : data.numPeers || 0}</span>
+        <span class='font-weight-semi-bold d-none d-lg-inline' class:watched>{completed ? '-' : data.numSeeders || 0}</span>
         <span class='text-muted text-nowrap' class:watched class:d-none={completed}>{` (${data.totalSeeders || 0})`}</span>
       </div>
       <div class='p-5 d-none d-lg-block align-self-center' class:watched>
-        <span class='font-weight-semi-bold'>{completed ? '—' : data.numLeechers || 0}</span>
+        <span class='font-weight-semi-bold'>{completed ? '-' : data.numLeechers || 0}</span>
         <span class='text-muted text-nowrap' class:d-none={completed}>{` (${data.numPeers || 0})`}</span>
       </div>
       <div class='p-5 d-none d-md-block font-weight-semi-bold align-self-center' class:watched>{data.eta > 0 && data.progress < 1 ? eta(new Date(Date.now() + data.eta)) : '∞'}</div>

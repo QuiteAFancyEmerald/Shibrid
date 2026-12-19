@@ -41,7 +41,7 @@ jobs:
           fi
           if ! gh release view "$APP_VERSION" > /dev/null 2>&1; then
             echo "Release $APP_VERSION not found, creating draft..."
-            gh release create "$APP_VERSION" --draft $PRERELEASE_FLAG --title "${APP_VERSION#v} (Shibrid)" --notes "Shibrid — hardened Debrid fork of Shiru, based on gabrieljcodes@feat/debrid-and-hayase-v2 (PR #185). Linux x64 AppImage; Mullvad exit-node enforced; updates frozen."
+            gh release create "$APP_VERSION" --draft $PRERELEASE_FLAG --title "${APP_VERSION#v} (Shibrid)" --notes "Shibrid - hardened Debrid fork of Shiru, based on gabrieljcodes@feat/debrid-and-hayase-v2 (PR #185). Linux x64 AppImage; Mullvad exit-node enforced; updates frozen."
           else
             echo "Release $APP_VERSION already exists, skipping creation."
           fi

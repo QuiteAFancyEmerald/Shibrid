@@ -711,28 +711,6 @@ body {
   margin-top: var(--scrollbar-title-offset, 0px);
 }
 
-.android-scrollbar-thumb {
-  position: fixed;
-  z-index: 9999;
-  border-radius: var(--webkit-scrollbar-thumb-border-radius);
-  background-color: var(--dm-webkit-scrollbar-thumb-bg-color);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease-out;
-}
-
-.android-scrollbar-thumb.active {
-  opacity: 1;
-}
-
-.android-scrollbar-thumb-vertical {
-  width: .4rem;
-}
-
-.android-scrollbar-thumb-horizontal {
-  height: .4rem;
-}
-
 .scrollbar-none {
   scrollbar-width: none;
 }

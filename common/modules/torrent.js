@@ -3,7 +3,6 @@ import { page } from '@/modules/navigation.js'
 import { capitalize, stripRootFolder, equalsIgnoreCase, getTorrentSettings } from '@/modules/util.js'
 import { settings, debugStore } from '@/modules/settings.js'
 import { cache, caches } from '@/modules/cache.js'
-import { SUPPORTS } from '@/modules/support.js'
 import { status } from '@/modules/networking.js'
 import { writable } from 'simple-store-svelte'
 import { toast } from '@/modules/lib/toast.js'
@@ -63,21 +62,19 @@ clipboard.addEventListener('text', ({ detail }) => {
     }
   }
 })
-if (!SUPPORTS.isAndroid) {
-  clipboard.addEventListener('files', async ({ detail }) => {
-    for (const file of detail) {
-      if (file.name.endsWith('.torrent')) {
-        const torrentID = new Uint8Array(await file.arrayBuffer())
-        const mayStage = settings.value.stageImportedTorrents && debrid.getMode() !== 'always'
-        if (mayStage) stage(torrentID)
-        else {
-          media.value = { torrent: true }
-          add(torrentID)
-        }
+clipboard.addEventListener('files', async ({ detail }) => {
+  for (const file of detail) {
+    if (file.name.endsWith('.torrent')) {
+      const torrentID = new Uint8Array(await file.arrayBuffer())
+      const mayStage = settings.value.stageImportedTorrents && debrid.getMode() !== 'always'
+      if (mayStage) stage(torrentID)
+      else {
+        media.value = { torrent: true }
+        add(torrentID)
       }
     }
-  })
-}
+  }
+})
 
 _settings = getTorrentSettings(settings.value, cache.cacheID, get(debugStore))
 TORRENT.portRequest(_settings).then(async () => {
@@ -295,7 +292,6 @@ export async function add(torrentID, search, hash, magnet, base64 = false, debri
     files.set([])
     page.navigateTo(page.PLAYER)
     media.value = search ? { media: (search.media || media.value?.media), episode: (search.episode || media.value?.episode), ...(media.value?.torrent ? { torrent: true } : { feed: true }) } : { torrent: true }
-    if (SUPPORTS.isAndroid && !settings.value.enableExternal && settings.value.autoFullscreen) document.querySelector('.content-wrapper').requestFullscreen() // this WILL not work with auto-select torrents due to permissions check.
 
     const requestedMode = debridOpts?.mode || 'auto'
     if (shouldAttemptDebrid(torrentID, hash, requestedMode)) {
@@ -367,7 +363,7 @@ export async function add(torrentID, search, hash, magnet, base64 = false, debri
 }
 export async function stage(torrentID, search, hash, base64 = false) {
   // FORK PATCH (debrid-only): staging hands the torrent to the P2P worker
-  // (metadata + peers) — never allowed in Always-Debrid mode.
+  // (metadata + peers) - never allowed in Always-Debrid mode.
   if (debrid.getMode() === 'always') {
     debug('Fork: torrent staging blocked in debrid-only mode.', torrentID)
     notify('error', 'Debrid-only mode: background torrent staging is disabled.')

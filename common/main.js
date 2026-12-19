@@ -1,7 +1,6 @@
 import 'quartermoon/css/quartermoon-variables.css'
 import '@fontsource-variable/nunito'
 import { cache, cacheReady, migrationStatus } from '@/modules/cache.js'
-import { SUPPORTS } from '@/modules/support.js'
 import { version } from '@/modules/appInfo.js'
 import { COMMON, ELECTRON } from '@/modules/bridge.js'
 import '@/css.css'
@@ -9,7 +8,7 @@ import '@/themes.css'
 import '@/typography.css'
 
 let splash
-if (!SUPPORTS.isAndroid && await COMMON.isWindowVisible()) {
+if (await COMMON.isWindowVisible()) {
   const { default: Splash } = await import('./Splash.svelte')
   splash = new Splash({ target: document.body })
 }

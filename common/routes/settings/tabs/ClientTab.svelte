@@ -10,7 +10,6 @@
   import { loadedTorrent, completedTorrents, seedingTorrents, stagingTorrents } from '@/modules/torrent.js'
   import { SUPPORTS } from '@/modules/support.js'
   export let settings
-  export let requestFileAccess = () => {}
 
   let trackers = settings.trackers.join('\n') || ''
   const updateTrackers = debounce((event) => {
@@ -34,7 +33,6 @@
           duration: 5_000
         })
       }
-      else if (SUPPORTS.isAndroid) requestFileAccess(path, () => (settings.torrentPathNew = path))
       else settings.torrentPathNew = path
     })
   }
@@ -54,18 +52,14 @@
 {/if}
 
 <h4 class='mb-10 font-weight-bold'>Client Settings</h4>
-<SettingCard title='Download Location' description={'Path to the folder used to store torrents. By default this is the TMP folder, which might lose data when your OS tries to reclaim storage.' + (SUPPORTS.isAndroid ? '\n\nIn Android, /sdcard/ is internal storage not external SD Cards and /storage/AB12-34CD/ is external storage not internal.' : '')}>
+<SettingCard title='Download Location' description='Path to the folder used to store torrents. By default this is the TMP folder, which might lose data when your OS tries to reclaim storage.'>
   <div class='input-group mw-100 w-400 flex-nowrap'>
     <div class='input-group-prepend'>
       <button type='button' use:click={setTorrentPath} class='btn btn-primary input-group-append d-flex align-items-center justify-content-center' title='Select a folder to store the torrents'><span>Select Folder</span></button>
     </div>
-    {#if !SUPPORTS.isAndroid}
-      <input type='url' class='form-control bg-dark mw-100 text-truncate' readonly bind:value={settings.torrentPathNew} placeholder={(COMMON.getPlatformInfo().flatpak) ? '~/.var/app/com.github.rockinchaos.shiru/cache/webtorrent' : '/tmp'} />
-    {:else}
-      <input type='text' class='form-control bg-dark mw-100 text-truncate' bind:value={settings.torrentPathNew} disabled={true} placeholder='/tmp' />
-    {/if}
+    <input type='url' class='form-control bg-dark mw-100 text-truncate' readonly bind:value={settings.torrentPathNew} placeholder={(COMMON.getPlatformInfo().flatpak) ? '~/.var/app/com.github.quiteafancyemerald.shibrid/cache/webtorrent' : '/tmp'} />
     <div class='input-group-prepend'>
-      <button type='button' use:click={() => { settings.torrentPathNew = undefined; if (SUPPORTS.isAndroid) toast.dismiss('missing-file-access') }} disabled={!settings.torrentPathNew} class='btn btn-danger btn-square input-group-append px-5 d-flex align-items-center' title='Reset Location'><Eraser size='1.8rem' /></button>
+      <button type='button' use:click={() => { settings.torrentPathNew = undefined }} disabled={!settings.torrentPathNew} class='btn btn-danger btn-square input-group-append px-5 d-flex align-items-center' title='Reset Location'><Eraser size='1.8rem' /></button>
     </div>
   </div>
 </SettingCard>
@@ -125,7 +119,7 @@
     <label for='torrent-utp'>{settings.torrentUTP ? 'On' : 'Off'}</label>
   </div>
 </SettingCard>
-<SettingCard title='Disable Auto-Load' description='Disables loading the previously downloaded torrent on startup. Allowing the previous torrent to auto-load can increase your bandwidth usage, its recommended to keep this disabled on Android. All seeding and pre-downloading torrents will be marked as completed.'>
+<SettingCard title='Disable Auto-Load' description='Disables loading the previously downloaded torrent on startup. Allowing the previous torrent to auto-load can increase your bandwidth usage, so it is recommended to keep this disabled. All seeding and pre-downloading torrents will be marked as completed.'>
   <div class='custom-switch fit-content'>
     <input type='checkbox' id='disable-torrent-autoload' bind:checked={settings.disableStartupTorrent} />
     <label for='disable-torrent-autoload'>{settings.disableStartupTorrent ? 'On' : 'Off'}</label>

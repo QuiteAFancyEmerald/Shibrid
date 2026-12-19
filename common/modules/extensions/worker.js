@@ -41,7 +41,7 @@ class Worker {
    * @param {string} id
    * @param {'torrent'} type
    * @param {object} module
-   * @param {{settings: Record<string, any>, bypassCORS: boolean}} opts
+   * @param {{settings: Record<string, any>}} opts
    * @returns {Promise<{ validated: true } | { error: string } | { stub: boolean, error: string }>}
    */
   async initialize(id, type = 'torrent', module, opts) {
@@ -60,14 +60,7 @@ class Worker {
       this.id = id
       this.source = source
 
-      let validated = false
-      if (opts.bypassCORS) {
-        try { validated = await Promise.race([this.source.validate(), this.#terminated()]) } catch {}
-        if (!validated) {
-          globalThis.fetch = createBridge() // hacky Android workaround for Access-Control-Allow-Origin error.
-          validated = await Promise.race([this.source.validate(), this.#terminated()])
-        }
-      } else validated = await Promise.race([this.source.validate(), this.#terminated()])
+      const validated = await Promise.race([this.source.validate(), this.#terminated()])
       if (!validated) return { error: 'The content source appears to be unreachable.' }
 
       return { validated: true }
@@ -164,39 +157,6 @@ class Worker {
   terminate() {
     this.#abortController.abort()
     self.close()
-  }
-}
-
-/**
- * Creates a simple fetch bridge for workers that forwards requests to the main thread.
- * Used for bypassing CORS by letting the main thread perform the request.
- *
- * @returns {function(string, RequestInit=): Promise<{ok: boolean, status: number, text: function(): Promise<string>, json: function(): Promise<any>}>}
- * A function that works like fetch but runs through the main thread.
- */
-function createBridge() {
-  const pending = new Map()
-  let counter = 0
-
-  /**
-   * Handles fetch results sent back from the main thread.
-   * Matches them to pending requests and resolves/rejects accordingly.
-   */
-  self.addEventListener('message', (event) => {
-    const { type, requestId, ok, status, text, json, error } = event.data || {}
-    if (type !== 'RESULT') return
-    if (!pending.has(requestId)) return
-    const { resolve, reject } = pending.get(requestId)
-    pending.delete(requestId)
-    if (error) reject(new Error(error))
-    else  resolve({ ok, status, text: async () => text, json: async () => json })
-  })
-
-  /** Sends a fetch request to the main thread and waits for the result. */
-  return async function bridge(url, options = {}) {
-    const requestId = `fetch-${++counter}`
-    postMessage({ type: 'FETCH', requestId, url, options })
-    return new Promise((resolve, reject) => pending.set(requestId, { resolve, reject }))
   }
 }
 

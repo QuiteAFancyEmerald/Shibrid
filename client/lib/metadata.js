@@ -53,7 +53,7 @@ export default class Metadata {
     /** @type {Uint8Array[]} */
     const pending = []
     const recorded = async function* () {
-      // Manual pulls — closing this wrapper must not close the underlying iterator,
+      // Manual pulls - closing this wrapper must not close the underlying iterator,
       // so a failed parse can resume it raw from the same position.
       while (true) {
         const { done, value } = await puller.next()

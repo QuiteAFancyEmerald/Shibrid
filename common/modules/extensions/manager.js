@@ -1,14 +1,11 @@
 import { getRandomInt, createDeferred } from '@/modules/util.js'
 import { status, printError } from '@/modules/networking.js'
-import is_ip_private from '@rockinchaos/private-ip'
 import { cache, caches } from '@/modules/cache.js'
 import { settings } from '@/modules/settings.js'
-import { SUPPORTS } from '@/modules/support.js'
 import { writable } from 'simple-store-svelte'
 import { toast } from '@/modules/lib/toast.js'
 import equal from 'fast-deep-equal/es6'
 import { wrap } from 'comlink'
-import { parse } from 'tldts'
 import Debug from 'debug'
 const debug = Debug('ui:extension-manager')
 
@@ -84,12 +81,12 @@ function getEsmModuleUrl(url) {
 export const getKey = (source) => (source?.locale || [source?.update]?.flat()?.[0]) + '/' + source?.id
 
 /**
- * Checks if the url is a Windows, Linux, or macOS file path.
+ * Checks if the url is a local Linux file path.
  *
  * @param {string} url
  * @returns {boolean}
  */
-export const isLocalPath = url => !url.includes(':') || /^[A-Za-z]:[/\\]/.test(url)
+export const isLocalPath = url => !url.includes(':')
 
 /**
  * Normalizes a local file path or file: URL to the extension:// protocol convention.
@@ -97,7 +94,7 @@ export const isLocalPath = url => !url.includes(':') || /^[A-Za-z]:[/\\]/.test(u
  * @param {string} url The URL or path to normalize.
  * @returns {string} The normalized URL.
  */
-export const normalizeUrl = url => isLocalPath(url) || url.startsWith('file:') ? `extension://${url.replace(/^file:(?!\/{3})/, '').replace(/^file:\/+/, '').replace(/\\/g, '/').replace(/^\/+/, '')}` : url
+export const normalizeUrl = url => isLocalPath(url) || url.startsWith('file:') ? `extension://${url.replace(/^file:(?!\/{3})/, '').replace(/^file:\/+/, '').replace(/^\/+/, '')}` : url
 
 /**
  * Ignores esm.sh generated provenance banner when comparing module code.
@@ -529,7 +526,7 @@ class ExtensionManager {
         }
         try {
           if (this.#pendingWorkers.get(key) !== worker && this.activeWorkers.value[key] !== worker && this.inactiveWorkers.value[key] !== worker) return
-          const initialize = await worker.initialize(key, extension.type, newCode, { settings: settings.value.extensionsNew[key]?.settings ?? {}, bypassCORS: SUPPORTS.isAndroid })
+          const initialize = await worker.initialize(key, extension.type, newCode, { settings: settings.value.extensionsNew[key]?.settings ?? {} })
           if (!settings.value.extensionsNew[key]?.enabled) {
             debug(`Extension ${key} was disabled during code fetch, terminating...`)
             worker.terminate()
@@ -806,7 +803,6 @@ class ExtensionManager {
           try {
             const extension = extensions[key]
             const worker = createWorker(extension)
-            if (SUPPORTS.isAndroid) worker.onmessage = async (event) => this.portMessage(event, worker) // hacky Android workaround for Access-Control-Allow-Origin error.
             try {
               remoteWorker = await wrap(worker)
               if (this.whenReady !== generation) {
@@ -814,7 +810,7 @@ class ExtensionManager {
                 return
               }
               this.#pendingWorkers.set(key, remoteWorker)
-              const initialize = await remoteWorker.initialize(key, extension.type, modules[key], { settings: settings.value.extensionsNew[key]?.settings ?? {}, bypassCORS: SUPPORTS.isAndroid })
+              const initialize = await remoteWorker.initialize(key, extension.type, modules[key], { settings: settings.value.extensionsNew[key]?.settings ?? {} })
               if (this.whenReady !== generation) {
                 remoteWorker.terminate()
                 return
@@ -1126,69 +1122,6 @@ class ExtensionManager {
     } catch (error) {
       await printError('Extension update check failed', 'The previously cached version will be used if available', error)
       return false
-    }
-  }
-
-  /**
-   * Checks if a URL points to a private or local network address.
-   * Blocks non-HTTP protocols, private IP ranges, and hostnames without a valid public TLD.
-   *
-   * @param {string} url The URL to check.
-   * @returns {boolean} True if the URL is private or local, false otherwise.
-   */
-  isPrivateOrLocal(url) {
-    try {
-      const { hostname, protocol } = new URL(url)
-      if (protocol !== 'http:' && protocol !== 'https:') return true
-      const cleanHostname = hostname.startsWith('[') ? hostname.slice(1, -1) : hostname
-      if (is_ip_private(cleanHostname)) return true
-      const { publicSuffix } = parse(cleanHostname)
-      return !publicSuffix
-    } catch {
-      return true
-    }
-  }
-
-  /**
-   * Handles proxied network requests from workers (Android CORS workaround).
-   *
-   * @param {MessageEvent} event Message from the worker.
-   * @param {Worker} worker The worker sending the request.
-   */
-  async portMessage(event, worker) {
-    const { type, requestId, url, options } = event.data || {}
-    if (type !== 'FETCH' || !url) return
-    if (this.isPrivateOrLocal(url)) {
-      worker.postMessage({
-        type: 'RESULT',
-        requestId,
-        error: 'Access denied: requests to private or local network addresses are not permitted.'
-      })
-      return
-    }
-
-    try {
-      const response = await fetch(url, {
-        method: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'].includes(options?.method?.toUpperCase()) ? options.method.toUpperCase() : 'GET',
-        headers: options?.headers || {},
-        body: options?.body
-      })
-
-      if (this.isPrivateOrLocal(response.url)) {
-        worker.postMessage({
-          type: 'RESULT',
-          requestId,
-          error: 'Access denied: request was redirected to a private or local network address.'
-        })
-        return
-      }
-
-      const text = await response.text()
-      let json
-      try { json = JSON.parse(text) } catch { json = {} }
-      worker.postMessage({ type: 'RESULT', requestId, ok: response.ok, status: response.status, text, json })
-    } catch (error) {
-      worker.postMessage({ type: 'RESULT', requestId, error: error.message || 'unknown error' })
     }
   }
 

@@ -20,7 +20,7 @@ const flags = [
   ['enable-hardware-overlays', 'single-fullscreen,single-on-top,underlay'],
   // Safe performance-related features
   ['enable-features', 'PlatformEncryptedDolbyVision,CanvasOopRasterization,ThrottleDisplayNoneAndVisibilityHiddenCrossOriginIframes,UseSkiaRenderer,WebAssemblyLazyCompilation,AutoPictureInPictureForVideoPlayback'],
-  // Note: FluentOverlayScrollbars and WindowsScrollingPersonality were used for smoother scrolling, but both have been deprecated and disabled by Chromium (see: https://issues.chromium.org/issues/359747082)
+  // Note: FluentOverlayScrollbars and legacy overlay-scrollbar personalities were used for smoother scrolling, but have been deprecated and disabled by Chromium (see: https://issues.chromium.org/issues/359747082)
 
   // Disables Chromium UI layering behavior (WidgetLayering)
   ['disable-features', 'WidgetLayering'],
@@ -68,32 +68,6 @@ app.setJumpList?.([
     ]
   }
 ])
-
-const escapeXml = (value) => String(value)
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll("'", '&apos;')
-
-export function toXmlString(opts) {
-  const binding = []
-  if (opts.title) binding.push(`<text><![CDATA[${opts.title}]]></text>`)
-  if (opts.message) binding.push(`<text><![CDATA[${opts.message}]]></text>`)
-  if (opts.icon) { // noinspection HtmlUnknownAttribute
-    binding.push(`<image placement="appLogoOverride" hint-crop="none" src="${escapeXml(opts.icon)}"/>`)
-  }
-  if (opts.heroImg) { // noinspection HtmlUnknownAttribute
-    binding.push(`<image placement="hero" src="${escapeXml(opts.heroImg)}"/>`)
-  }
-  if (opts.inlineImg) { // noinspection HtmlUnknownAttribute
-    binding.push(`<image src="${escapeXml(opts.inlineImg)}"/>`)
-  }
-  const actions = (opts.button || []).map(button => `<action content="${escapeXml(button.text)}" arguments="${escapeXml(button.activation)}" activationType="protocol"/>`).join('')
-  const launch = opts.activation?.launch ? ` launch="${escapeXml(opts.activation.launch)}" activationType="protocol"` : ''
-  return `<?xml version="1.0" encoding="UTF-8"?><toast${launch}><visual><binding template="ToastGeneric">${binding.join('')}</binding></visual>${actions ? `<actions>${actions}</actions>` : ''}</toast>`
-}
-
 
 const imageCache = new Map()
 const imageDir = join(app.getPath('userData'), 'Cache', 'Image_Data')

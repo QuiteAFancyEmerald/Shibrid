@@ -1,4 +1,3 @@
-import { SUPPORTS } from '@/modules/support.js'
 import { toTS } from '@/modules/util.js'
 import Debug from 'debug'
 const debug = Debug('ui:thumbnails')
@@ -38,7 +37,7 @@ export default class Thumbnails {
   }
 
   async #generate() {
-    if (this.externalPlayback || SUPPORTS.isAndroid) return // TODO: Generate and show thumbnails on android when seeking.
+    if (this.externalPlayback) return
     debug('Starting thumbnail generation...')
     if (this.#process && this.#process.running) {
       debug('Detected a currently running thumbnail generation process, interrupting...')

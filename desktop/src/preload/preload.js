@@ -171,7 +171,7 @@ contextBridge.exposeInMainWorld('torrent', {
    */
   restoreSession: async (staging, seeding, completed, current, onReady) => (await client).restoreSession(staging, seeding, completed, current, onReady),
   /**
-   * Launches a desktop player or returns an Android playback intent.
+   * Launches a desktop player.
    * @param {string} path
    * @param {() => void} [externalWatched]
    * @returns {Promise<string|void>}
@@ -246,7 +246,7 @@ contextBridge.exposeInMainWorld('common', {
     flatpak: process.env.FLATPAK_ID,
     session: process.env.XDG_SESSION_TYPE || '',
     development: process.env.NODE_ENV?.trim() === 'development',
-    manualInstall: process.platform === 'darwin' || process.platform === 'linux' || !!process.env.FLATPAK_ID || !!process.env.PORTABLE_EXECUTABLE_FILE
+    manualInstall: true
   }),
   getDeviceInfo: () => ipcRenderer.invoke('common:getDeviceInfo'),
   exportLog: () => ipcRenderer.invoke('common:exportLog'),

@@ -6,7 +6,6 @@
   "author": "QuiteAFancyEmerald",
   "description": "Hard fork of Shiru for Linux; anime library manager for watching and tracking your collection. Features VPN interface lockdown and debrid support.",
   "main": "build/main.js",
-  "homepage": "https://shiru.app/",
   "scripts": {
     "lint": "eslint . --no-warn-ignored --concurrency off",
     "lint:fix": "eslint . --no-warn-ignored --concurrency off --fix",
