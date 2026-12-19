@@ -321,7 +321,7 @@ export default class Updater {
             break
           }
           case 'generic':
-            assetUrl = `https://${source.url}/${this.updateChannel === 'nightly' ? 'beta' : 'latest'}/android-Shiru-v${this.latestRelease}-${this.versionCode}.apk`
+            assetUrl = `https://${source.url}/${this.updateChannel === 'nightly' ? 'beta' : 'latest'}/android-Shibrid-v${this.latestRelease}-${this.versionCode}.apk`
             break
           default:
             console.debug('Asset lookup not supported for provider', source.provider)

@@ -18,7 +18,7 @@ export default class Protocol {
     schedule: () => ipcWire.send('common:onRequestPage', 'schedule'),
     donate: () => Browser.open({ url: 'https://contribute.shiru.app/' }),
     update: () => ipcWire.emit('common:quitAndInstall'),
-    changelog: () => Browser.open({ url: 'https://latest.shiru.app/' })
+    changelog: () => Browser.open({ url: 'https://github.com/QuiteAFancyEmerald/Shibrid/releases' })
   }
 
   protocolRx = /shiru:\/\/([a-z0-9]+)\/(.*)/i

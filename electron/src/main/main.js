@@ -14,7 +14,7 @@ function createWindow () {
 // loudly everywhere else instead of failing confusingly inside the guard.
 if (process.platform !== 'linux') {
   app.whenReady().then(() => {
-    dialog.showErrorBox('Shiru-Debrid (Hardened Fork)', `This build targets Linux x64 (AppImage) only. This build does not run on ${process.platform}.`)
+    dialog.showErrorBox('Shibrid (Hardened Fork)', `This build targets Linux x64 (AppImage) only. This build does not run on ${process.platform}.`)
     app.exit(1)
   })
 } else if (!app.requestSingleInstanceLock()) {

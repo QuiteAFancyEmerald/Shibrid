@@ -17,7 +17,7 @@ import './scrollbars.js'
 
 export default class App {
   protocol = new Protocol()
-  updater = new Updater({ provider: atob('Z2l0aHVi'), owner: atob('Um9ja2luQ2hhb3M='), repo: atob('U2hpcnU=') }, [{ provider: atob('Z2VuZXJpYw=='), url: atob('Y2RuLnNoaXJ1LmFwcA==') }])
+  updater = new Updater({ provider: atob('Z2l0aHVi'), owner: atob('UXVpdGVBRmFuY3lFbWVyYWxk'), repo: atob('U2hpYnJpZA==') }) // FORK PATCH: Shibrid releases only, no upstream fallback.
   debug = new Debug()
   dialog = new Dialog(this.debug)
 

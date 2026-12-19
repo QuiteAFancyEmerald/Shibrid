@@ -1,10 +1,10 @@
 {
-  "name": "shiru",
+  "name": "shibrid",
   "license": "GPL-3.0-or-later",
   "packageManager": "pnpm@12.17.0",
   "private": true,
-  "author": "RockinChaos <maintainer@shiru.app>",
-  "description": "A personal anime library manager for watching and tracking your collection in real time. Lightweight, powerful, and paws-itively fast. No waiting required!",
+  "author": "QuiteAFancyEmerald",
+  "description": "Hard fork of Shiru for Linux; anime library manager for watching and tracking your collection. Features VPN interface lockdown and debrid support.",
   "main": "build/main.js",
   "homepage": "https://shiru.app/",
   "scripts": {

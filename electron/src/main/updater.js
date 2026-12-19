@@ -13,7 +13,7 @@ import semver from 'semver'
  */
 
 /** @type {UpdateFeedSource} */
-const PRIMARY_SOURCE = { provider: atob('Z2l0aHVi'), owner: atob('UXVpdGVBRmFuY3lFbWVyYWxk'), repo: atob('U2hpcnUtRGVicmlk') } // github:QuiteAFancyEmerald/Shiru-Debrid
+const PRIMARY_SOURCE = { provider: atob('Z2l0aHVi'), owner: atob('UXVpdGVBRmFuY3lFbWVyYWxk'), repo: atob('U2hpYnJpZA==') } // github:QuiteAFancyEmerald/Shibrid
 
 // FORK PATCH: upstream's generic mirror (cdn.shiru.app) is removed so nothing
 // can ever fall back to RockinChaos/Shiru release assets.
@@ -29,7 +29,7 @@ export default class Updater {
   hasUpdate = false
   downloading = false
   skipFallback = false
-  isManualInstall = process.platform === 'darwin' || !!process.env.FLATPAK_ID || !!process.env.PORTABLE_EXECUTABLE_FILE
+  isManualInstall = process.platform === 'darwin' || process.platform === 'linux' || !!process.env.FLATPAK_ID || !!process.env.PORTABLE_EXECUTABLE_FILE
 
   window
   torrentWindow
@@ -46,7 +46,7 @@ export default class Updater {
    * @param {() => import('electron').BrowserWindow} torrentWindow Function returning torrent window
    */
   constructor (window, torrentWindow) {
-    // FORK PATCH: update feed targets QuiteAFancyEmerald/Shiru-Debrid, and checks
+    // FORK PATCH: update feed targets QuiteAFancyEmerald/Shibrid, and checks
     // stay completely inert unless they are enabled in Settings → Fork. Even when
     // enabled, this AppImage is a "manual install" to electron-updater, so it
     // only notifies and links the releases page — it can never self-replace.
@@ -59,6 +59,9 @@ export default class Updater {
     this.torrentWindow = torrentWindow
     autoUpdater.autoDownload = false
     autoUpdater.autoInstallOnAppQuit = false
+    // FORK PATCH: pin the feed to Shibrid so a stale bundled app-update.yml can
+    // never point update checks at an upstream repository.
+    autoUpdater.setFeedURL(PRIMARY_SOURCE)
     if (this.isManualInstall && !development) autoUpdater.isUpdaterActive = () => true
     ipcMain.on('common:checkForUpdates', (event, channel) => {
       if (this.destroyed || this.window.isDestroyed()) return

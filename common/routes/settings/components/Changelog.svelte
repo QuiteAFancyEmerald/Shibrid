@@ -8,6 +8,8 @@
   import semver from 'semver'
   import Debug from 'debug'
   const debug = Debug('ui:changelog-view')
+  // FORK PATCH: changelog/update notes come from Shibrid releases only.
+  const RELEASES_API = atob('aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9RdWl0ZUFGYW5jeUVtZXJhbGQvU2hpYnJpZC9yZWxlYXNlcw==')
 
   export let latestVersion
   /** @type {import('simple-store-svelte').Writable<"stable" | "nightly">} */
@@ -56,7 +58,7 @@
    */
   export async function getReleaseByTag(version) {
     try {
-      const response = await fetch(`${atob('aHR0cHM6Ly91cGRhdGVzLnNoaXJ1LmFwcA==')}/tags/v${semver.valid(version)?.replace(/^v/, '') ?? version}`)
+      const response = await fetch(`${RELEASES_API}/tags/v${semver.valid(version)?.replace(/^v/, '') ?? version}`)
       if (!response.ok) return null
       const [entry] = mapLogs([await response.json()])
       return entry
@@ -74,7 +76,7 @@
    */
   async function getChanges() {
     try {
-      const res = await fetch(atob('aHR0cHM6Ly91cGRhdGVzLnNoaXJ1LmFwcA=='))
+      const res = await fetch(`${RELEASES_API}?per_page=100`)
       if (res.status === 404 || res.status === 451) {
         debug('Repository is gone or access has been blocked, unable to fetch changes.')
         return []

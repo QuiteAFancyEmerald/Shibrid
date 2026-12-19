@@ -25,7 +25,7 @@ export default class Protocol {
     schedule: () => this.window.webContents.send('common:onRequestPage', 'schedule'),
     donate: () => shell.openExternal('https://contribute.shiru.app/'),
     update: () => ipcMain.emit('common:quitAndInstall'),
-    changelog: () => shell.openExternal('https://latest.shiru.app/'),
+    changelog: () => shell.openExternal('https://github.com/QuiteAFancyEmerald/Shibrid/releases'),
     show: () => ipcMain.emit('electron:showAndFocus')
   }
 

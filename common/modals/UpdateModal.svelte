@@ -181,7 +181,7 @@
           <div>
             <strong class='d-block mb-5'>Nightly Build</strong>
             <div class='select-text'>This pre-release version may contain experimental features and bugs, use at your own risk. {!semver.prerelease(version) ? 'You are currently on a stable release, once updated you will not be able to downgrade.' : ''}</div>
-            <div class='mt-10 select-text' class:d-none={!isLesser}>It looks like you're upgrading from an earlier version, consider checking out the <span class='custom-link' use:click={() => COMMON.openURI(atob('aHR0cHM6Ly9yZWxlYXNlcy5zaGlydS5hcHAv'))}>previous release notes</span></div>
+            <div class='mt-10 select-text' class:d-none={!isLesser}>It looks like you're upgrading from an earlier version, consider checking out the <span class='custom-link' use:click={() => COMMON.openURI(atob('aHR0cHM6Ly9naXRodWIuY29tL1F1aXRlQUZhbmN5RW1lcmFsZC9TaGlicmlkL3JlbGVhc2Vz'))}>previous release notes</span></div>
           </div>
         </div>
       {/if}
@@ -189,7 +189,7 @@
         <Info class='mr-10 flex-shrink-0' size='2rem' />
         <div class='upgrade-notice'>
           <strong class='d-block mb-5'>Upgrade Notice</strong>
-          <span class='select-text'>It looks like you're upgrading from an earlier version, consider checking out the <span class='custom-link' use:click={() => COMMON.openURI(atob('aHR0cHM6Ly9yZWxlYXNlcy5zaGlydS5hcHAv'))}>previous release notes</span>.</span>
+          <span class='select-text'>It looks like you're upgrading from an earlier version, consider checking out the <span class='custom-link' use:click={() => COMMON.openURI(atob('aHR0cHM6Ly9naXRodWIuY29tL1F1aXRlQUZhbmN5RW1lcmFsZC9TaGlicmlkL3JlbGVhc2Vz'))}>previous release notes</span>.</span>
         </div>
       </div>
       {#if manualInstall}
@@ -201,6 +201,8 @@
               <div>This app is running as a Flatpak, automatic updates are not supported directly in the app. You can manually download and install the new version directly from the releases page.</div>
             {:else if platformInfo.platform === 'darwin'}
               <div>Automatic updates are not supported on macOS at this time. You can manually download and install the new version directly from the releases page.</div>
+            {:else}
+              <div>Automatic updates are disabled for this build. Download the new AppImage from the releases page, replace the current file, and restart the app.</div>
             {/if}
           </div>
         </div>
