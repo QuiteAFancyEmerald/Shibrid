@@ -25,7 +25,7 @@ jobs:
       - name: Read Release Version
         id: read_version
         run: |
-          VERSION=$(node -p "require('./electron/package.json').version")
+          VERSION=$(node -p "require('./desktop/package.json').version")
           APP_VERSION="v$VERSION"
           echo "app_version=$APP_VERSION" >> $GITHUB_OUTPUT
           echo "App Version: $APP_VERSION"
@@ -66,12 +66,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd electron
+          cd desktop
           pnpm install --frozen-lockfile
 
       - name: Build and Publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd electron
+          cd desktop
           pnpm run publish

@@ -8,7 +8,7 @@
 # the -march=native compile pins the binary to the build CPU/glibc, which is
 # why the generic (portable) AppImage is built by `pnpm run build`.
 set -euo pipefail
-cd "$(dirname "$0")/../electron"
+cd "$(dirname "$0")/../desktop"
 
 export CFLAGS="-march=native -O2"
 export CXXFLAGS="-march=native -O2"

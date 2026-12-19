@@ -47,7 +47,7 @@ Requirements: Node 24+, pnpm 12.17.0.
 
 ```bash
 git clone https://github.com/QuiteAFancyEmerald/Shibrid.git
-cd Shibrid/electron
+cd Shibrid/desktop
 pnpm install --frozen-lockfile
 pnpm run build
 mkdir -p ~/.local/bin

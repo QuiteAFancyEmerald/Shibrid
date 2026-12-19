@@ -83,9 +83,9 @@ git clone https://github.com/QuiteAFancyEmerald/Shibrid.git
 cd Shibrid
 ```
 
-2. Navigate to the Electron directory:
+2. Navigate to the desktop directory:
 ```bash
-cd electron
+cd desktop
 ```
 
 3. Install dependencies:
@@ -103,7 +103,7 @@ pnpm run start
 pnpm run build
 ```
 
-The AppImage is written to `electron/dist/`.
+The AppImage is written to `desktop/dist/`.
 
 ### ⚡ CachyOS-Tuned Build
 

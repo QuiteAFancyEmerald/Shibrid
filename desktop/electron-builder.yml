@@ -1,5 +1,5 @@
-appId: com.github.rockinchaos.shiru
-productName: Shiru
+appId: com.github.quiteafancyemerald.shibrid
+productName: Shibrid
 extraMetadata:
   # FORK PATCH: hardened debrid fork identity.
   _synopsis: &synopsis "Fork of Shiru for Linux; anime library manager for watching and tracking your collection in real time. Lightweight, powerful, private and fast. Features VPN interface lockdown and debrid support."

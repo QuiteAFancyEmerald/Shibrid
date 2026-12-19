@@ -22,7 +22,7 @@ export default class App {
 
   torrentLoad = null
   torrentAlive = false
-  webtorrentWindow = this.makeWebTorrentWindow()
+  webtorrentWindow = null
 
   isMinimized = false
   isFullScreen = false
@@ -51,7 +51,7 @@ export default class App {
     show: false
   })
 
-  discord = new Discord(this.mainWindow)
+  discord = null
   protocol = new Protocol(this.mainWindow)
   updater = new Updater(this.mainWindow, () => this.webtorrentWindow)
   debug = new Debug()
@@ -67,7 +67,7 @@ export default class App {
     if (development) this.mainWindow.once('ready-to-show', () => this.showAndFocus(true))
     else ipcMain.on('common:windowReady', () => this.showAndFocus(true)) // HACK: Prevents the window from being shown while it's still loading. This is nice for production as the window can't be moved without the elements being rendered.
     ipcMain.handle('common:isWindowVisible', () => this.mainWindow.isVisible())
-    ipcMain.on('electron:openTorrentDevTools', () => this.webtorrentWindow.webContents.openDevTools({ mode: 'detach' }))
+    ipcMain.on('electron:openTorrentDevTools', () => this.webtorrentWindow?.webContents.openDevTools({ mode: 'detach' }))
     ipcMain.on('electron:openDevTools', ({ sender }) => sender.openDevTools({ mode: 'detach' }))
     ipcMain.on('electron:showTextContextMenu', ({ sender }, { editable, textField, hasSelection, canUndo, canRedo }) => {
       Menu.buildFromTemplate(editable ? [
@@ -89,6 +89,13 @@ export default class App {
     ipcMain.on('electron:showAndFocus', () => this.showAndFocus())
     ipcMain.on('minimize', () => this.mainWindow?.minimize())
     ipcMain.on('maximize', () => this.mainWindow?.isMaximized() ? this.mainWindow.unmaximize() : this.mainWindow.maximize())
+    ipcMain.on('electron:setDiscordRPC', (event, state) => {
+      if (state === 'disabled') {
+        this.discord?.setEnabled(state)
+        return
+      }
+      this.ensureDiscord().setEnabled(state)
+    })
     ipcMain.on('torrent:restart', () => this.setWebTorrentWindow(true))
     this.mainWindow.on('maximize', () => {
       saveWindowState(this.mainWindow)
@@ -127,8 +134,6 @@ export default class App {
       fullScreen(false)
       debounceState()
     })
-
-    this.setWebTorrentWindow()
 
     this.mainWindow.on('closed', () => this.destroy())
     ipcMain.once('electron:Exit', () => this.destroy())
@@ -217,6 +222,7 @@ export default class App {
 
     ipcMain.handle('torrent:portRequest', async (event, { settings, requestId }) => {
       this.torrentAlive = false
+      if (!this.webtorrentWindow || this.webtorrentWindow.isDestroyed()) this.setWebTorrentWindow()
       await this.torrentLoad
       const worker = this.webtorrentWindow?.webContents
       if (this.destroyed || !worker || worker.isDestroyed()) throw new Error('Torrent worker is unavailable')
@@ -333,6 +339,11 @@ export default class App {
     })
   }
 
+  ensureDiscord() {
+    if (!this.discord) this.discord = new Discord(this.mainWindow)
+    return this.discord
+  }
+
   webTorrentCrashes = 0
   setWebTorrentWindow(crashed = false) {
     if (!crashed || ++this.webTorrentCrashes < 5) {
@@ -351,6 +362,7 @@ export default class App {
         } catch {}
         this.webtorrentWindow = this.makeWebTorrentWindow()
       }
+      if (!this.webtorrentWindow || this.webtorrentWindow.isDestroyed()) this.webtorrentWindow = this.makeWebTorrentWindow()
       this.torrentLoad = this.webtorrentWindow.loadURL(development ? 'http://localhost:5000/background.html' : `file://${join(__dirname, '/background.html')}`)
       if (development) {
         this.webtorrentWindow.webContents.once('did-finish-load', () => {

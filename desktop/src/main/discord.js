@@ -54,18 +54,6 @@ export default class Discord {
       this.debouncedDiscordRPC(this.enableRPC === 'full' ? this.cachedPresence : undefined, this.enableRPC === 'disabled')
     })
 
-    ipcMain.on('electron:setDiscordRPC', (event, data) => {
-      if (this.enableRPC !== data) {
-        this.enableRPC = data
-        if (data !== 'disabled') {
-          if (!this.discord?.user) this.loginRPC()
-          else this.debouncedDiscordRPC(this.enableRPC === 'full' ? this.cachedPresence : undefined)
-        } else if (this.discord?.user) {
-          this.debouncedDiscordRPC(undefined, true)
-        }
-      }
-    })
-
     ipcMain.on('electron:clearPresence', () => this.debouncedDiscordRPC(undefined, true))
 
     this.discord.on('ready', async () => {
@@ -79,6 +67,21 @@ export default class Discord {
 
     this.discord.on('ACTIVITY_JOIN', ({ secret }) => window.webContents.send('common:onLobbyInvite', secret))
     this.debouncedDiscordRPC = debounce((status, clearActivity) => this.setDiscordRPC(status, clearActivity), 4_500)
+  }
+
+  /**
+   * Enables, limits, or disables rich presence.
+   * @param {string} data Rich presence mode.
+   */
+  setEnabled(data) {
+    if (this.enableRPC === data) return
+    this.enableRPC = data
+    if (data !== 'disabled') {
+      if (!this.discord?.user) this.loginRPC()
+      else this.debouncedDiscordRPC(this.enableRPC === 'full' ? this.cachedPresence : undefined)
+    } else if (this.discord?.user) {
+      this.debouncedDiscordRPC(undefined, true)
+    }
   }
 
   /**
