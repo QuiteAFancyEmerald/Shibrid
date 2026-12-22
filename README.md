@@ -15,19 +15,13 @@ incredibly fast, private Debrid playback and based on the debrid architecture fr
   <strong>Built for incredibly fast performance - instant Debrid cache checks, direct provider streams, and no P2P stalls in Always Debrid mode.</strong>
 </p>
 
-This fork tracks upstream Shiru and adds the fork-specific changes below. Linux x64 AppImage is the only supported build target; Windows, macOS, and Android builds are not provided or supported.
-
-This repository hosts no content and provides no media. It is a modified client for
-an upstream GPLv3 project; you configure it with your own accounts and you are
-responsible for what you watch with it.
+This fork tracks upstream Shiru and adds the fork-specific changes below. Linux x64 AppImage is the only supported build target; Windows, macOS, and Android builds are not provided or supported... this project is AI slop. But it works.
 
 ## Features
 
 - TorBox, AllDebrid, and Real-Debrid support.
 - Smart, Always Debrid, and Manual playback modes.
-- Optional Mullvad/Tailscale exit-node gate.
-- Fork settings for the network gate and update checks.
-- Linux x64 AppImage builds.
+- Optional Mullvad/Tailscale interface requirement.
 
 ## Install
 
@@ -45,20 +39,6 @@ mkdir -p ~/.local/bin
 install -m 0755 ~/Downloads/linux-shibrid-*.AppImage ~/.local/bin/shibrid.AppImage
 ~/.local/bin/shibrid.AppImage
 ```
-
-## Build from source
-
-Requirements: Node 24+ and pnpm 12.x.
-
-```bash
-git clone https://github.com/QuiteAFancyEmerald/Shibrid.git
-cd Shibrid/desktop
-pnpm install --frozen-lockfile
-pnpm run build
-```
-
-The AppImage is written to `desktop/dist/`. On CachyOS, `scripts/build-cachyos.sh` creates a
-locally tuned build.
 
 ## Updates
 
