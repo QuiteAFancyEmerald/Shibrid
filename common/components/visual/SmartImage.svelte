@@ -14,8 +14,11 @@
   let resolvedImages = []
   let failed = false
   let loading = false
-  $: if (images) { index = 0; resolvedImages = []; failed = false; }
-  $: filteredImages = images.filter(Boolean)
+  // Only reset and reload when the image list content actually changed, not when callers pass a fresh array each render.
+  let stableImages = []
+  $: if (images.length !== stableImages.length || images.some((image, position) => image !== stableImages[position])) stableImages = images
+  $: if (stableImages) { index = 0; resolvedImages = []; failed = false; }
+  $: filteredImages = stableImages.filter(Boolean)
   $: loadNextImage(index, filteredImages)
   async function loadNextImage(index, filteredImages) {
     let image = filteredImages[index]

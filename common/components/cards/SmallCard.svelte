@@ -9,6 +9,7 @@
   import { anilistClient, currentYear } from '@/modules/providers/anilist/anilist.js'
   import { CalendarDays, Tv, ThumbsUp, ThumbsDown } from 'lucide-svelte'
   import { mediaCache, fromCache } from '@/modules/cache.js'
+  import Helper from '@/modules/providers/helper.js'
   import { settings } from '@/modules/settings.js'
   import { modal } from '@/modules/navigation.js'
   import { writable } from 'simple-store-svelte'
@@ -107,6 +108,7 @@
   onDestroy(() => {
     document.removeEventListener('pointerup', handleOutsideClick)
     container?.removeEventListener?.('focusout', handleBlur)
+    init(false)
     clearTimeouts()
     clearTimeout(airingInterval)
   })
@@ -144,7 +146,7 @@
     {/if}
     <div class='text-white font-weight-very-bold font-size-16 title overflow-hidden' class:mb-10={type || type === 0}>
       {#if media.mediaListEntry?.status}
-        <div style:--statusColor={statusColorMap[media.mediaListEntry.status]} class='list-status-circle d-inline-flex overflow-hidden mr-5' title={media.mediaListEntry.status} />
+        <div style:--statusColor={statusColorMap[media.mediaListEntry.status]} class='list-status-circle d-inline-flex overflow-hidden mr-5' title={Helper.statusName[media.mediaListEntry.status]} />
       {/if}
       {anilistClient.title(media)}
     </div>
@@ -169,13 +171,13 @@
     border-radius: .4rem;
     pointer-events: none;
     animation: airing-pulse 3.5s infinite;
-    will-change: box-shadow, opacity;
+    box-shadow: 0 0 0 .3rem var(--success-color);
+    will-change: transform, opacity;
   }
   @keyframes airing-pulse {
-    0%   { box-shadow: 0 0 0 0 var(--success-color); opacity: 0.9; }
-    25%  { box-shadow: 0 0 0 .7rem var(--dark-color); opacity: 0.6; }
-    40% { box-shadow: 0 0 0 0 var(--dark-color); opacity: 0.4; }
-    100% { box-shadow: 0 0 0 0 var(--dark-color); opacity: 0; }
+    0% { opacity: 0; transform: none }
+    6% { opacity: .75 }
+    25%, 100% { opacity: 0; transform: scale(1.02) }
   }
   .airing-badge {
     position: absolute;

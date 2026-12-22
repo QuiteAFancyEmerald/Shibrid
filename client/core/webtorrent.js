@@ -7,7 +7,6 @@ import Metadata from '@client/lib/metadata.js'
 import { DebridManager, executeDebridRequest } from '@client/core/debrid.js'
 import { isDeepStrictEqual } from 'node:util'
 import { spawn } from 'node:child_process'
-import Client from 'bittorrent-tracker'
 import HTTPTracker from 'http-tracker'
 import WebTorrent from 'webtorrent'
 import Debug from 'debug'
@@ -24,7 +23,7 @@ const playerArgs = (path, url) => isMpv(path) ? [...MPV_ARGS, url] : [url]
  *   seeders?: number,
  *   leechers?: number,
  *   trackerUrl?: string,
- *   tracker?: InstanceType<typeof Client>|null,
+ *   tracker?: import('bittorrent-tracker').default|null,
  *   current?: boolean,
  *   staging?: boolean,
  *   seeding?: boolean,
@@ -226,7 +225,8 @@ export default class TorrentClient {
       path: this.settings.torrentPathNew || (isFlatpak && this.TMPDIR) || undefined, // flatpak "/tmp" gets wiped on every restart... so best to avoid it.
       announce: this.settings.trackers,
       bitfield: cache?._bitfield,
-      deselect: this.settings.torrentStreamedDownload
+      deselect: this.settings.torrentStreamedDownload,
+      storeCacheSlots: 0
     })
     if (!torrent.infoHash) {
       await new Promise((resolve, reject) => {
@@ -296,6 +296,8 @@ export default class TorrentClient {
       })
       publish()
     }
+    torrent.on('trackerAnnounce', () => this.#bindTracker(torrent))
+    setImmediate(() => this.#bindTracker(torrent))
     // Metadata retrieval and verification continue after accepting the add.
     const initialize = this.#initializeTorrent(torrent, cache, onReady, uploadedOffset)
     if (torrent.ready) await initialize
@@ -400,6 +402,7 @@ export default class TorrentClient {
    * @returns {Promise<void>} Resolves after readiness and lifecycle initialization.
    */
   async #initializeTorrent(torrent, cache, onReady, uploadedOffset) {
+    const trackers = this.settings.trackers || []
     if (!torrent.ready) {
       await new Promise((resolve, reject) => {
         const cleanup = () => {
@@ -416,6 +419,7 @@ export default class TorrentClient {
         if (torrent.destroyed) closed()
       })
     }
+    this.#bindTracker(torrent)
 
     let interval
     let dataStored = cache
@@ -433,7 +437,7 @@ export default class TorrentClient {
       dataStored = {
         info: torrent.info,
         'url-list': torrent.urlList ?? [],
-        'announce-list': (torrent.announce ?? []).map(url => [text2arr(url)]),
+        'announce-list': (torrent.announce ?? []).filter(url => !trackers.includes(url)).map(url => [text2arr(url)]),
         _bitfield: torrent.bitfield?.buffer,
         _uploaded: uploaded,
         cachedAt: dataStored?.cachedAt || Date.now(),
@@ -487,7 +491,6 @@ export default class TorrentClient {
         interval.unref?.()
       }
     }
-    this.#bindTracker(torrent)
     if (torrent.current) {
       this.updateTorrent(torrent.infoHash, { current: { id: torrent.magnetURI, ...(torrent.local ? { local: true } : {}), infoHash: torrent.infoHash, stats: getStats(torrent) } })
       onReady?.(this.#mapFiles(torrent), { magnet: torrent.magnetURI, hash: torrent.infoHash })
@@ -509,11 +512,13 @@ export default class TorrentClient {
     if (pending) return pending
     torrent._removal = true
     const torrentStore = this.torrentCache
+    const files = torrent.files.map(file => file.path)
     const removal = Promise.resolve().then(async () => {
       await new Promise((resolve, reject) => {
         this.client.remove(torrent, { destroyStore }, error => error ? reject(error) : resolve()).catch(reject)
       })
       await torrent._cacheWrite
+      if (destroyStore) await torrentStore.deleteFolders(files, torrent.path)
       if (deleteCache) await torrentStore.delete(torrent.infoHash)
     })
     this.removals.set(torrent.infoHash, removal)
@@ -527,24 +532,24 @@ export default class TorrentClient {
 
   /**
    * Scans cached torrents for entries missing from the active and completed lists.
-   * @returns {Promise<{missingCount: number, removedCount: number}>} Recovered and deleted cache entry counts.
+   * @returns {Promise<{scannedCount: number, missingCount: number, removedCount: number, limitReached: boolean}>} Cache entries scanned, recovered and deleted, and whether the scan stopped at the entry limit.
    */
   async rescan() {
-    const excludeHashes = new Set([...this.client.torrents.map(torrent => torrent.infoHash), ...(this.completed || []).map(torrent => torrent.infoHash)].filter(Boolean))
-    const torrents = []
-    for await (const torrent of this.torrentCache.entries()) {
-      if (!excludeHashes.has(torrent.infoHash)) torrents.push(torrent)
-    }
+    const excludeHashes = new Set([...this.client.torrents.map(torrent => torrent.infoHash), ...(this.completed || []).map(torrent => torrent.infoHash)].filter(Boolean).map(hash => hash.toLowerCase()))
+    const recovered = []
     let missingCount = 0
     let removedCount = 0
-    for (const torrent of torrents) {
-      if ((await getProgressAndSize(torrent))?.progress < 1 && this.settings.torrentPersist) {
+    const { keys, skipped, limitReached } = await this.torrentCache.list(excludeHashes)
+    for (const key of keys) {
+      const torrent = await this.torrentCache.get(key)
+      if (!torrent?.infoHash || excludeHashes.has(torrent.infoHash)) continue
+      const torrentStats = await getProgressAndSize(torrent)
+      if (torrentStats?.progress < 1 && this.settings.torrentPersist) {
         missingCount++
         this.addTorrent(torrent, torrent, true).catch(error => this.handleError(error))
       }
       else if (await this.torrentCache.exists(torrent.name, this.torrentPath)) {
         missingCount++
-        const torrentStats = await getProgressAndSize(torrent)
         const verified = await hasIntegrity(torrent, this.torrentPath)
         const _torrent = {
           ...torrent,
@@ -553,15 +558,17 @@ export default class TorrentClient {
           incomplete: torrentStats.progress < 1 || !verified,
           missing_pieces: !verified
         }
-        this.completed = Array.from(new Map([...(this.completed || []), getStats(_torrent, true)].map(item => [item.infoHash, item])).values())
-        this.updateTorrent(_torrent.infoHash, { completed: getStats(_torrent, true) })
+        const stats = getStats(_torrent, true)
+        recovered.push(stats)
+        this.updateTorrent(_torrent.infoHash, { completed: stats })
       } else {
         removedCount++
         await this.torrentCache.delete(torrent.infoHash)
         await this.torrentCache.delete(torrent.name, this.torrentPath)
       }
     }
-    return { missingCount, removedCount }
+    if (recovered.length) this.completed = Array.from(new Map([...(this.completed || []), ...recovered].map(item => [item.infoHash, item])).values())
+    return { scannedCount: keys.length + skipped, missingCount, removedCount, limitReached }
   }
 
   /**
@@ -661,8 +668,11 @@ export default class TorrentClient {
       }
       await this.#removeTorrent(untrack, true, true)
     } else if (this.completed?.find(torrent => torrent.infoHash === id)) {
+      const cache = await this.torrentCache.get(id)
+      const files = cache?.files.map(file => file.path) || []
       await this.torrentCache.delete(id)
-      await this.torrentCache.delete(this.completed.find(torrent => torrent.infoHash === id).name, this.torrentPath)
+      for (const file of files) await this.torrentCache.delete(file, this.torrentPath)
+      await this.torrentCache.deleteFolders(files, this.torrentPath)
     }
     this.completed = this.completed.filter(torrent => torrent.infoHash !== id)
     this.updateTorrent(id, { untrack: true })
@@ -765,9 +775,11 @@ export default class TorrentClient {
         const target = key ? media.files[key] : media.default
         if ((!overwrite && target) || (!key && Object.values(media.files).some(file => file.anilist_id || file.mal_id))) continue
         if (target?.locked && !fileMedia.locked) continue
-        if (!fileMedia.mal_id && target?.mal_id && fileMedia.anilist_id === target.anilist_id) fileMedia.mal_id = target.mal_id
-        if (key) media.files[key] = fileMedia
-        else media.default = fileMedia
+        const updated = { ...fileMedia }
+        if (!updated.mal_id && target?.mal_id && updated.anilist_id === target.anilist_id) updated.mal_id = target.mal_id
+        if (!updated.anilist_id && updated.mal_id && updated.mal_id === target?.mal_id && target.anilist_id) updated.anilist_id = target.anilist_id
+        if (key) media.files[key] = updated
+        else media.default = updated
         changed = true
       }
       if (media.default && Object.values(media.files).some(file => file.anilist_id || file.mal_id)) {
@@ -940,6 +952,7 @@ export default class TorrentClient {
           const url = '' + new URL('http://localhost:' + this.torrentServer.address().port + streamPath)
           this.playerProcess = spawn(this.settings.playerPath, playerArgs(this.settings.playerPath, url))
           this.playerProcess.stdout.on('data', () => {})
+          this.playerProcess.stderr.on('data', () => {})
           this.playerProcess.once('close', () => {
             if (this.client.destroyed) return
             this.playerProcess = null
@@ -960,6 +973,7 @@ export default class TorrentClient {
       const url = '' + new URL('http://localhost:' + this.torrentServer.address().port + found.streamURL)
       this.playerProcess = spawn(this.settings.playerPath, playerArgs(this.settings.playerPath, url))
       this.playerProcess.stdout.on('data', () => {})
+      this.playerProcess.stderr.on('data', () => {})
       this.playerProcess.once('close', () => {
         if (this.client.destroyed) return
         this.playerProcess = null
@@ -970,23 +984,16 @@ export default class TorrentClient {
   }
 
   /**
-   * Binds an HTTP tracker client to the given torrent to update seeder/leecher counts.
-   * Overrides the torrent's `destroy` method to ensure the tracker client is cleaned up.
+   * Updates seeder and leecher counts from the announces WebTorrent already makes for the torrent.
    * @private
-   * @param {Torrent} torrent Torrent to bind the tracker to.
+   * @param {Torrent} torrent Torrent to read the counts for.
    * @returns {void}
    */
   #bindTracker(torrent) {
-    if (!torrent?.infoHash || torrent.destroyed || torrent.tracker || !torrent.client?.peerId || !(torrent.announce || []).length) return
-
-    const client = new Client({
-      infoHash: torrent.infoHash,
-      announce: torrent.announce,
-      peerId: torrent.client.peerId,
-      port: this.client.torrentPort
-    })
-
-    client.on('update', (data) => {
+    const tracker = torrent.discovery?.tracker
+    if (!tracker || torrent.tracker === tracker) return
+    torrent.tracker = tracker
+    tracker.on('update', (data) => {
       // Only update if it's a new/better tracker report, typically it will lean toward favoring a specific url and sticking with it.
       if (!torrent.trackerUrl || (torrent.trackerUrl === data.announce) || (torrent.seeders <= data.complete)) {
         torrent.seeders = data.complete
@@ -995,21 +1002,6 @@ export default class TorrentClient {
         debug(`Updated seeders and leechers:`, JSON.stringify({ name: torrent.name, infoHash: torrent.infoHash, seeders: torrent.seeders, leechers: torrent.leechers, trackerUrl: torrent.trackerUrl, complete: data.complete, incomplete: data.incomplete }))
       }
     })
-    client.start()
-
-    torrent.tracker = client
-    const _destroy = torrent.destroy.bind(torrent)
-    torrent.destroy = (opts, cb) => {
-      if (torrent.tracker) {
-        torrent.tracker.stop()
-        torrent.tracker.destroy()
-        torrent.tracker = null
-      }
-      return _destroy(opts, cb)
-    }
-    torrent.once('done', () => client.complete())
-    torrent.once('close', () => client.complete())
-    debug(`Successfully bound tracker:`, { name: torrent.name, infoHash: torrent.infoHash })
   }
 
   /**

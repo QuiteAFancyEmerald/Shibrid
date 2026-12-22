@@ -437,6 +437,15 @@ export function matchKeys(nest, phrase, keys, threshold = 0.4) {
 }
 
 /**
+ * Normalizes text.
+ * @param {string} text
+ * @returns {string} The lowercased text without symbols.
+ */
+export function normalizePhrase(text) {
+  return text.toString().toLowerCase().replace(regex, '')
+}
+
+/**
  * Matches a search phrase against a given phrase or list of phrases using exact matching,
  * substring inclusion, and Levenshtein distance for fuzzy matching.
  *
@@ -449,7 +458,7 @@ export function matchKeys(nest, phrase, keys, threshold = 0.4) {
  */
 export function matchPhrase(search, phrase, threshold, strict = false, soft = false) {
   if (!search || !phrase) return false
-  const normalizedSearch = search.toString().toLowerCase().replace(regex, '')
+  const normalizedSearch = normalizePhrase(search)
   phrase = Array.isArray(phrase) ? phrase : [phrase]
   for (const p of phrase) {
     if (p) {
@@ -461,7 +470,7 @@ export function matchPhrase(search, phrase, threshold, strict = false, soft = fa
         const searchWords = normalizedSearch.split(/\s+/)
         if (!soft) {
           for (const word of searchWords) {
-            if (levenshtein(word, normalizedPhrase) <= threshold) return true
+            if (Math.abs(word.length - normalizedPhrase.length) <= threshold && levenshtein(word, normalizedPhrase) <= threshold) return true
           }
         } else return new Fuse([normalizedPhrase], { includeScore: true, threshold, ignoreLocation: true, useExtendedSearch: true, isCaseSensitive: false }).search(normalizedSearch)?.length > 0
       }

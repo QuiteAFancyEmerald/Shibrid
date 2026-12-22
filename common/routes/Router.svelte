@@ -13,6 +13,7 @@
   export let statusTransition = false
 
   const playbackPaused = writable(true)
+  const miniplayerReady = writable(false)
   const miniplayerShelved = writable(false)
   let SettingsPage = null
   let settingsPromise = null
@@ -33,8 +34,8 @@
   $: miniplayer = ($media && (Object.keys($media).length > 0)) && (($page !== page.PLAYER && visible) || ($modal[modal.ANIME_DETAILS] && visible))
 </script>
 <div class='w-full h-full position-absolute overflow-hidden' class:invisible={!($media && (Object.keys($media).length > 0)) || ($playPage && $modal[modal.ANIME_DETAILS]) || (!visible && ($page !== page.PLAYER))}>
-  <Miniplayer active={miniplayer} bind:playbackPaused={$playbackPaused} bind:shelved={$miniplayerShelved} class='bg-dark-light rounded-10 {($page === page.PLAYER && !$modal[modal.ANIME_DETAILS]) ? `h-full` : ``}' >
-    <MediaHandler {miniplayer} bind:playbackPaused={$playbackPaused} bind:miniplayerShelved={$miniplayerShelved} />
+  <Miniplayer active={miniplayer} bind:playbackPaused={$playbackPaused} playbackReady={$miniplayerReady} bind:shelved={$miniplayerShelved} class='bg-dark-light rounded-10 {($page === page.PLAYER && !$modal[modal.ANIME_DETAILS]) ? `h-full` : ``}' >
+    <MediaHandler {miniplayer} bind:playbackPaused={$playbackPaused} bind:ready={$miniplayerReady} bind:miniplayerShelved={$miniplayerShelved} />
   </Miniplayer>
 </div>
 

@@ -48,11 +48,17 @@
         await deleteEntry()
       }
     } else {
+      const open = !$showModal
+      if (open && !media.mediaListEntry) {
+        const { id } = media
+        await Helper.getClient().userLists.value?.catch(() => {})
+        if (media?.id !== id) return
+      }
       score = (media.mediaListEntry?.score ? media.mediaListEntry?.score : 0)
       status = (media.mediaListEntry?.status ? media.mediaListEntry?.status : 'NOT IN LIST')
       episode = (media.mediaListEntry?.progress ? media.mediaListEntry?.progress : 0)
       totalEpisodes = (getMediaMaxEp(media) ? `${getMediaMaxEp(media)}` : '?')
-      showModal.set(!$showModal)
+      showModal.set(open)
     }
   }
 

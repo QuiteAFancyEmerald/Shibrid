@@ -16,6 +16,7 @@
   import { settings } from '@/modules/settings.js'
   import { click } from '@/modules/lib/click.js'
   import { toast } from '@/modules/lib/toast.js'
+  import { tick } from 'svelte'
   import Helper from '@/modules/providers/helper.js'
   import CustomDropdown from '@/components/CustomDropdown.svelte'
   import { BookUser, Type, Leaf, CalendarRange, MonitorPlay, MonitorUp, MonitorX, Tv, ArrowDownWideNarrow, Filter, FilterX, X, Tags, Hash, SlidersHorizontal, EyeOff, Hourglass, Mic, ImageUp, Search, Grid3X3, Grid2X2 } from 'lucide-svelte'
@@ -159,9 +160,11 @@
     }
   }
 
-  function changeCardMode(type) {
+  async function changeCardMode(type) {
     $settings.cards = type
-    form.dispatchEvent(new Event('input', { bubbles: true }))
+    await tick()
+    // Smaller cards can leave the page too short to scroll
+    form.parentElement?.dispatchEvent(new Event('scroll'))
   }
 
   let advancedSearch = 'd-advanced-search'

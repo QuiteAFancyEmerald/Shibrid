@@ -14,7 +14,7 @@ publish:
 # FORK PATCH: electron mirror kept from upstream for reproducible downloads.
 electronDownload:
   mirror: https://packages.shiru.app/electron/
-  customDir: "45.3.2"
+  customDir: "45.8.2"
 protocols:
   name: shiru
   schemes:

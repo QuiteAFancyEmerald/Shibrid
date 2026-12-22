@@ -692,18 +692,15 @@ a[href]:active, button:not([disabled], .not-reactive):active, fieldset:not([disa
 body {
   scroll-behavior: smooth;
   overscroll-behavior: none;
-  -webkit-user-select: none;
   user-select: none;
   font-family: 'Nunito Variable';
 }
 
 :where(a[href], button, label, select, option, summary, [role='button'], [role='menuitem'], [tabindex], [draggable='true'], [controls], .pointer, .grab, .touch-none) {
-  -webkit-user-select: none;
   user-select: none;
 }
 
 :where(input:not([type]), input[type='text'], input[type='search'], input[type='email'], input[type='url'], input[type='tel'], input[type='password'], input[type='number'], textarea, [contenteditable]:not([contenteditable='false']), .select-text) {
-  -webkit-user-select: text;
   user-select: text;
 }
 
@@ -817,7 +814,6 @@ body:not(.dark-mode) .text-very-muted-lm {
 .bg-blur {
   background: hsla(var(--black-color-hsl), .45);
   backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
 
 .alert {
@@ -939,22 +935,31 @@ img[src=''], img[src=' '] {
 }
 
 .favourite {
-  animation: favourite_glow 1s ease-in-out infinite alternate;
-  will-change: drop-shadow;
+  position: relative;
+  isolation: isolate;
 }
-@keyframes favourite_glow {
-  from { filter: drop-shadow(0 0 1.5rem var(--tertiary-color)) }
-  to { filter: drop-shadow(0 0 0.4rem var(--tertiary-color)) }
+.favourite > svg {
+  filter: drop-shadow(0 0 0.4rem var(--tertiary-color));
+}
+.favourite > .glow-pulse > svg {
+  filter: drop-shadow(0 0 1.5rem var(--tertiary-color));
+}
+.glow-pulse {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: glow_pulse 1s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes glow_pulse {
+  from { opacity: 1 }
+  to { opacity: 0 }
 }
 
-@keyframes pink_glow {
-  from { filter: drop-shadow(0 0 1rem var(--quattuordenary-color)); }
-  to { filter: drop-shadow(0 0 0.5rem var(--quattuordenary-color)); }
-}
-@keyframes purple_glow {
-  from { filter: drop-shadow(0 0 2rem var(--notify-color)); }
-  to { filter: drop-shadow(0 0 0.2rem var(--notify-color)); }
-}
 @keyframes bell_shake {
   0%, 7.5% { transform: rotate(0deg); }
   1.5% { transform: rotate(-15deg); }
@@ -965,7 +970,7 @@ img[src=''], img[src=' '] {
 
 .load-in {
   animation: .4s ease 0s 1 load-in;
-  will-change: transform;
+  contain: layout;
 }
 @keyframes load-in {
   0% { transform: translateY(1.5rem) scale(0.98) }

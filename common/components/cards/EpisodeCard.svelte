@@ -16,9 +16,10 @@
   import { hoverClick, getInteractionMethod } from '@/modules/lib/click.js'
   import { liveAnimeEpisodeProgress } from '@/modules/anime/animeprogress.js'
   import { anilistClient } from '@/modules/providers/anilist/anilist.js'
-  import { settings } from '@/modules/settings.js'
   import { mediaCache, fromCache } from '@/modules/cache.js'
   import { checkForZero } from '@/components/MediaHandler.svelte'
+  import Helper from '@/modules/providers/helper.js'
+  import { settings } from '@/modules/settings.js'
   import { modal } from '@/modules/navigation.js'
   export let data
   export let section = false
@@ -183,7 +184,7 @@
       <div class='col pr-10'>
         <div class='text-white font-weight-very-bold font-size-16 title overflow-hidden'>
           {#if media?.mediaListEntry?.status}
-            <div style:--statusColor={statusColorMap[media.mediaListEntry.status]} class='list-status-circle d-inline-flex overflow-hidden mr-5' title={media.mediaListEntry.status} />
+            <div style:--statusColor={statusColorMap[media.mediaListEntry.status]} class='list-status-circle d-inline-flex overflow-hidden mr-5' title={Helper.statusName[media.mediaListEntry.status]} />
           {/if}
           {anilistClient.title(media) || data.parseObject?.anime_title}
         </div>
