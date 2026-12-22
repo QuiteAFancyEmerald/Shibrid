@@ -17,8 +17,6 @@ incredibly fast, private Debrid playback and based on the debrid architecture fr
 
 This fork tracks upstream Shiru and adds the fork-specific changes below. Linux x64 AppImage is the only supported build target; Windows, macOS, and Android builds are not provided or supported... this project is AI slop. But it works.
 
-## Features
-
 - TorBox, AllDebrid, and Real-Debrid support.
 - Smart, Always Debrid, and Manual playback modes.
 - Optional Mullvad/Tailscale interface requirement.
