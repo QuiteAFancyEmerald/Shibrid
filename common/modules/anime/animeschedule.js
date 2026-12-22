@@ -7,7 +7,8 @@ import { cache, caches } from '@/modules/cache.js'
 import { handlePlay, getEpisodeMetadataForMedia, isSubbedProgress } from '@/modules/anime/anime.js'
 import { queueNotification } from '@/modules/notification/manager.js'
 import { hasNextPage, updateSections } from '@/modules/sections.js'
-import { printError } from '@/modules/networking.js'
+import { printError, status, previousStatus } from '@/modules/networking.js'
+import { uniqueStore } from '@/modules/util.js'
 import Helper from '@/modules/providers/helper.js'
 import equal from 'fast-deep-equal/es6'
 import Debug from 'debug'
@@ -40,6 +41,16 @@ class AnimeSchedule {
         this.subAiredLists.value = this.feedFromManifest('sub')
         this.dubAiredLists.value = this.feedFromManifest('dub')
         this.hentaiAiredLists.value = this.feedFromManifest('hentai')
+
+        uniqueStore(status).subscribe(value => {
+            if (!(previousStatus.value.match(/offline/i) && value === 'online')) return
+            for (const [list, type, schedule] of [['subAiringLists', 'sub', true], ['dubAiringLists', 'dub', true], ['subAiredLists', 'sub'], ['dubAiredLists', 'dub'], ['hentaiAiredLists', 'hentai']]) {
+                Promise.resolve(this[list].value).catch(() => {
+                    debug(`Back online, retrying ${list} as it previously failed to load`)
+                    this[list].value = this.feedFromManifest(type, schedule)
+                })
+            }
+        })
 
         setTimeout(() => {
             this.findNewNotifications()
@@ -117,6 +128,7 @@ class AnimeSchedule {
             if (notify && media.format !== 'MUSIC') {
                 queueNotification({
                     id: media?.id,
+                    idMal: media?.idMal ?? cachedMedia?.idMal,
                     title: anilistClient.title(media),
                     message: `Episode ${entry.episodeNumber} has been delayed until ` + (entry?.delayedIndefinitely && !entry.status?.toUpperCase()?.includes('FINISHED') ? 'further notice, production has been suspended' : entry.delayedIndefinitely ? 'further notice, this is determined to be a partial dub so this episode will likely not be dubbed' : (new Date(entry?.delayedUntil).toLocaleString('en-US', {
                         weekday: 'long',
@@ -176,6 +188,7 @@ class AnimeSchedule {
                     if (notify && media.format !== 'MUSIC') {
                         queueNotification({
                             id: media?.id,
+                            idMal: media?.idMal ?? cachedMedia?.idMal,
                             title: anilistClient.title(media),
                             message: `${type === 'Dub' ? 'A dub has just been' : 'Was recently'} announced for ` + (new Date(type === 'Dub' ? media?.airingSchedule?.nodes?.[0]?.airingAt : media?.airingSchedule?.nodes?.[0]?.airingAt * 1000).toLocaleString('en-US', {
                                 weekday: 'long',
@@ -393,6 +406,7 @@ class AnimeSchedule {
                     if (notify && (type === 'Dub' || !settings.value.preferDubs || (media?.status === 'FINISHED' && !['CURRENT', 'REPEATING']?.includes(media?.mediaListEntry?.status)) || !(await malDubs.isDubMedia(media)) || await isSubbedProgress(media)) && media.format !== 'MUSIC') {
                         queueNotification({
                             id: media?.id,
+                            idMal: media?.idMal,
                             title: anilistClient.title(media),
                             message: `${media.format !== 'MOVIE' ? `${media?.episodes === media?.episode?.aired ? `The wait is over! ` : ''}Episode ${media?.episode?.aired}` : `The Movie`} (${type}) is out in ${type === 'Dub' ? 'the United States' : 'Japan'}, ${media.format !== 'MOVIE' && media?.episodes === media?.episode?.aired ? `this season should be available to binge soon!` : media.format !== 'MOVIE' ? `it should be available soon.` : `, if this is a theatrical release it will likely a few months before it is available for streaming.`}`,
                             icon: media?.coverImage?.medium,

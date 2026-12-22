@@ -9,6 +9,7 @@ import clipboard from '@/modules/lib/clipboard.js'
 import { playAnime } from '@/modals/torrent/TorrentModal.svelte'
 import { animeSchedule } from '@/modules/anime/animeschedule.js'
 import AnimeResolver from '@/modules/anime/animeresolver.js'
+import { episodesList } from '@/modules/episodes.js'
 import { settings } from '@/modules/settings.js'
 import { cache, caches, mediaCache } from '@/modules/cache.js'
 import { COMMON, ELECTRON } from '@/modules/bridge.js'
@@ -209,8 +210,9 @@ export async function anitomyscript (...args) {
     }
     obj.anime_title = obj.anime_title.replace(/(?<=\s)-\s*|\s*-(?=\s)/g, '')
     if (Number(obj.anime_season) > 1) obj.anime_title += ' S' + Number(obj.anime_season)
-    if ((!obj.anime_type || ((Array.isArray(obj.anime_type) ? obj.anime_type[0] : obj.anime_type).toUpperCase()).includes('OAV')) && obj.anime_title.match(/\s*\(?oav\)?\s*$/i)) {
-      obj.anime_title = obj.anime_title.replace(/\s*\(?oav\)?\s*$/i, '')
+    const oavSuffix = /\s*\(?(?<![\p{L}\p{M}\p{N}_])oav\)?\s*$/iu
+    if ((!obj.anime_type || ((Array.isArray(obj.anime_type) ? obj.anime_type[0] : obj.anime_type).toUpperCase()).includes('OAV')) && oavSuffix.test(obj.anime_title)) {
+      obj.anime_title = obj.anime_title.replace(oavSuffix, '')
       addAnimeType(obj, 'OAV')
     }
     if (obj.file_name?.match(/(^|[\s()[\]\-_])NCED($|[\s()[\]\-_])/i)) addAnimeType(obj, 'NCED')
@@ -810,7 +812,9 @@ export async function getEpisodeMetadataForMedia (media) {
     //const aniMappings = (await getAniMappings(media) || {})?.episodes
     //if (!aniMappings || !Object.keys(aniMappings).length) return kitsuToAniEpisodes(await episodesList.getKitsuEpisodes(media?.id))
     //else return aniMappings
-    return (await getAniMappings(media) || {})?.episodes
+    const mappings = await getAniMappings(media)
+    if (!mappings) episodeMetadataMap.delete(`${media?.id}`)
+    return mappings?.episodes
   })()
   episodeMetadataMap.set(`${media?.id}`, promiseData)
   return promiseData
@@ -970,28 +974,24 @@ const aniLimiter = new Bottleneck({
   maxConcurrent: 30,
   minTime: 110
 })
-aniLimiter.on('failed', async (error) => {
+aniLimiter.on('failed', async (error, jobInfo) => {
   if (status.value === 'offline') throw new Error('Failed making request to api.ani.zip, network is offline... not retrying')
-  if (error.status === 500) return 1
-  if (!error.statusText) {
-    if (!aniRateLimitPromise) aniRateLimitPromise = sleep(10 * 1_000).then(() => { aniRateLimitPromise = null })
-    return 10 * 1_000
-  }
+  if (error.status !== 429) return jobInfo.retryCount >= 1 ? undefined : 2_000
   const time = (Number((error.headers.get('retry-after') || 10)) + 1) * 1_000
   if (!aniRateLimitPromise) aniRateLimitPromise = sleep(time).then(() => { aniRateLimitPromise = null })
   return time
 })
 
-export async function getAniMappings(opts) {
+const aniRequests = new Map()
+export async function getAniMappings(opts, priority = false) {
   const corrections = correctAniMappings(opts)
   opts = corrections.options
   if (!opts?.id && !opts?.idMal) return
   const cacheKey = opts.id ? `ani-${opts.id}` : `mal-${opts.idMal}`
-  const cachedEntry = cache.cachedEntry(caches.QUERY_MAPPINGS, cacheKey, status.value === 'offline')
-  if (cachedEntry) return corrections.apply(await cachedEntry)
+  const cachedEntry = await cache.cachedEntry(caches.QUERY_MAPPINGS, cacheKey, status.value === 'offline')
+  if (cachedEntry && (cachedEntry.mappings?.anidb_id || cachedEntry.anidbChecked || status.value === 'offline')) return corrections.apply(cachedEntry)
   else if (status.value === 'offline') return
-  if (concurrentRequests.has(cacheKey)) return corrections.apply(await concurrentRequests.get(cacheKey))
-  const requestPromise = aniLimiter.wrap(async () => {
+  const request = async () => {
     await aniRateLimitPromise
     let res
     try {
@@ -1019,9 +1019,17 @@ export async function getAniMappings(opts) {
           checkError(res, 'ani')
         }
       }
+      let lookupFailed = false
+      if (json && !json.mappings?.anidb_id) {
+        const anidbMappings = await getAniDBMappings(opts, json).catch(error => {
+          debug(`Failed to find AniDB mappings for ${opts.id || opts.idMal}`, error)
+          lookupFailed = true
+        })
+        json = anidbMappings || { ...(typeof json === 'object' && json), anidbChecked: true }
+      }
       const date = new Date()
       const media = opts.id && cache.getMedia(opts.id)
-      const cacheDuration = media?.status === 'FINISHED' && media?.endDate && (date.getFullYear() - media.endDate.year) * 12 + (date.getMonth() + 1 - media.endDate.month) >= 12 ? getRandomInt(24, 72) * 60 * 60 * 1_000 : getRandomInt(2, 6) * 60 * 60 * 1_000
+      const cacheDuration = lookupFailed ? 5 * 60 * 1_000 : media?.status === 'FINISHED' && media?.endDate && (date.getFullYear() - media.endDate.year) * 12 + (date.getMonth() + 1 - media.endDate.month) >= 12 ? getRandomInt(24, 72) * 60 * 60 * 1_000 : getRandomInt(2, 6) * 60 * 60 * 1_000
       return cache.cacheEntry(caches.QUERY_MAPPINGS, cacheKey, {}, json, date.getTime() + cacheDuration) // caches currently airing series for 30 to 60 minutes, or 24 to 48 hours for series that finished at least a year ago (its highly unlikely the mappings will change drastically at that point).
     } catch (e) {
       const cachedEntry = cache.cachedEntry(caches.QUERY_MAPPINGS, cacheKey, true)
@@ -1031,11 +1039,42 @@ export async function getAniMappings(opts) {
       }
       else throw e
     }
-  })().finally(() => {
-    concurrentRequests.delete(cacheKey)
-  })
-  concurrentRequests.set(cacheKey, requestPromise)
-  return corrections.apply(await requestPromise)
+  }
+  let pending = aniRequests.get(cacheKey)
+  if (!pending) {
+    let active = null
+    const start = () => (active ??= request().catch(error => { active = null; throw error }))
+    pending = { start }
+    pending.promise = (priority ? start() : aniLimiter.schedule(start)).catch(error => {
+      debug(`Failed to request Ani mappings for ${opts.id || opts.idMal}, returning cached data if available.`, error)
+      return cache.cachedEntry(caches.QUERY_MAPPINGS, cacheKey, true)
+    }).finally(() => {
+      aniRequests.delete(cacheKey)
+    })
+    aniRequests.set(cacheKey, pending)
+  } else if (priority) {
+    const queued = pending.promise
+    pending.promise = pending.start().catch(() => queued)
+  }
+  const expiredEntry = priority && await cache.cachedEntry(caches.QUERY_MAPPINGS, cacheKey, true)
+  return corrections.apply(expiredEntry || await pending.promise)
+}
+
+// Newer and adult series are often missing their AniDB id on ani.zip even though the AniDB entry has episodes.
+async function getAniDBMappings(opts, json) {
+  const idMal = opts.idMal || json.mappings?.mal_id
+  const anidbId = await episodesList.getAniDBId(idMal)
+  if (!anidbId) return null
+  debug(`No AniDB mapping for ${opts.id || idMal}, using AniDB id ${anidbId} from MAL`)
+  const res = await fetch(`https://api.ani.zip/v1/episodes?anidb_id=${anidbId}`)
+  if (res.status === 429 || res.status >= 500) throw new Error(`api.ani.zip returned ${res.status}`)
+  if (!res.ok) return null
+  const { mappings, ...data } = await res.json()
+  if (!Object.keys(data.episodes || {}).length) return null
+  // MAL can link several entries to one AniDB entry, its episodes may belong to another season.
+  if ((mappings?.anilist_id && opts.id && Number(mappings.anilist_id) !== Number(opts.id)) || (mappings?.mal_id && Number(mappings.mal_id) !== Number(idMal))) return null
+  const known = Object.fromEntries(Object.entries(json.mappings || {}).filter(([, value]) => value != null))
+  return { ...data, mappings: { ...mappings, ...known } }
 }
 
 // TODO: Find a better way to handle this instead of hardcoding.

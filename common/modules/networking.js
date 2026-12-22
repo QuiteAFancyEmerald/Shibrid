@@ -160,7 +160,8 @@ async function pingWith({ url, options, timeout = 2_000, validate }) {
   trace(`Pinging ${url} to check for connection within ${timeout}ms`)
   try {
     const res = await fetch(url, { ...options, signal: controller.signal })
-    if (!res.ok) {
+    // Browsers return an opaque response for no-cors requests, which still means the host was reached.
+    if (!res.ok && res.type !== 'opaque') {
       trace(`Ping to ${url} failed, network or host is likely offline...`)
       return false
     }
@@ -183,7 +184,7 @@ function newOutageChecker({ key, ping, detect, offlineEvent, onlineEvent, retryR
 
   const throttledCheck = (() => {
     const fn = throttle(async (error) => {
-      if (status.value === offlineEvent) {
+      if (status.value === offlineEvent && monitor) {
         resolvePromise?.(true)
         return
       }
@@ -251,7 +252,7 @@ function newOutageChecker({ key, ping, detect, offlineEvent, onlineEvent, retryR
   })()
 
   return async function check(error) {
-    if (status.value === offlineEvent) return true
+    if (status.value === offlineEvent && monitor) return true
     if (!promise) {
       promise = new Promise(resolve => { resolvePromise = resolve })
       promise.finally(() => {

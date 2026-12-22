@@ -7,7 +7,7 @@ const debug = Debug('ui:episodes')
 
 /*
  * MAL Episode Information
- * Dub information is fetched from api.jikan.moe.
+ * Information is fetched from api.tenrai.org.
  */
 class Episodes {
     limiter = new Bottleneck({
@@ -22,13 +22,19 @@ class Episodes {
     concurrentRequests = new Map()
 
     constructor() {
-        this.limiter.on('failed', async (error) => {
+        this.limiter.on('failed', async (error, jobInfo) => {
             const info = (await error.json()) || error
             if (await isOffline(info)) throw new Error('Failed making episode request, network is offline... not retrying.')
-            if (info.status === 500) return 1
+            if (error.status !== 429) {
+                return jobInfo.retryCount >= 1 ? undefined : 2_000
+            }
 
-            const time = ((error.headers.get('retry-after') || 2) + 1) * 1000
-            if (!this.rateLimitPromise) this.rateLimitPromise = sleep(time).then(() => { this.rateLimitPromise = null })
+            const time = ((Number(error.headers.get('retry-after')) || 2) + 1) * 1000
+            if (!this.rateLimitPromise) {
+                this.rateLimitPromise = sleep(time).then(() => {
+                    this.rateLimitPromise = null
+                })
+            }
             return time
         })
     }
@@ -85,6 +91,12 @@ class Episodes {
         return this.requestEpisodes(idMal, 1, true)
     }
 
+    async getAniDBId(idMal) {
+        if (!idMal) return null
+        const res = await this.requestEpisodes(idMal, 1, 'external')
+        return res?.data?.find?.(link => link.name === 'AniDB')?.url?.match(/aid=(\d+)/)?.[1] || null
+    }
+
     handleArray(episodes, fileName) {
         const episodeArray  = (Array.isArray(episodes) && episodes?.length && episodes)
         const fileMatch = !episodeArray && fileName?.match(/(?<!Part\s)(?<!Cour\s)\b(\d+)\s*[-~]\s*(\d+)\b/i)?.slice(1)?.map(n => +n.trim())?.filter(n => isValidNumber(n))
@@ -104,7 +116,7 @@ class Episodes {
             debug(`Fetching Episode ${episode} for ${id} with Page ${page}`)
             let res = {}
             try {
-                res = await fetch(`https://api.tenrai.org/v1/anime/${id}${!root ? `/episodes?page=${page}` : ``}`)
+                res = await fetch(`https://api.tenrai.org/v1/anime/${id}${!root ? `/episodes?page=${page}` : root === 'external' ? `/external` : ``}`)
                 // res = await fetch(jikan ? `https://api.jikan.moe/v4/anime/${id}${!root ? `/episodes?page=${page}` : ``}` : `https://kitsu.app/api/edge/anime/${id}/episodes`)
             } catch (e) {
                 if (!res || res.status !== 404) throw e
@@ -116,7 +128,7 @@ class Episodes {
             try {
                 json = await res.json()
             } catch (error) {
-                if (res.ok) this.checkError(error)
+                if (res.ok) this.checkError(error, root === 'external')
             }
             if (!res.ok) {
                 if (json) {
@@ -124,13 +136,13 @@ class Episodes {
                         this.checkError(error, true)
                     }
                 } else {
-                    this.checkError(res)
+                    this.checkError(res, root === 'external')
                 }
             }
             return cache.cacheEntry(caches.QUERY_EPISODES, `${id}:${page}:${root}`, {}, json, Date.now() + getRandomInt(1, 3) * 24 * 60 * 60 * 1000)
         })().catch((error) => {
-            if (status.value === 'offline') {
-                debug(`Network offline, returning cached episode data if available`, error)
+            if (status.value === 'offline' || root !== 'external') {
+                debug(`Failed to request episode data for ${id}, returning cached episode data if available`, error)
                 const cachedEntry = cache.cachedEntry(caches.QUERY_EPISODES, `${id}:${page}:${root}`, true)
                 if (cachedEntry) return cachedEntry
             } else throw new Error(error)
@@ -146,7 +158,7 @@ class Episodes {
             debug(`Error (API Down): ${error.status || 429} - ${error.message || codes[error.status || 429]}`)
             return
         }
-        if (!silent) printError('Episode Fetching Failed', `Failed to fetch jikan anime episodes!`, error)
+        if (!silent) printError('Episode Fetching Failed', `Failed to fetch tenrai anime episodes!`, error)
     }
 }
 

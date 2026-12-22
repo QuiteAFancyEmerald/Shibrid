@@ -109,7 +109,7 @@
     init(true)
   })
   onDestroy(() => {
-    init(false, true)
+    init(false)
   })
 </script>
 

@@ -6,6 +6,7 @@ import { writable } from 'simple-store-svelte'
 import { settings } from '@/modules/settings.js'
 import { RSSManager } from '@/modules/rss.js'
 import { debounce, uniqueStore } from '@/modules/util.js'
+import { status, previousStatus } from '@/modules/networking.js'
 import equal from 'fast-deep-equal/es6'
 import Helper from '@/modules/providers/helper.js'
 import Debug from 'debug'
@@ -393,6 +394,34 @@ export function updateSections(updateFeeds, manifest) {
       debug(`Failed to update ${section.title} feed, this is likely a temporary connection issue:`, error)
     }
   }
+}
+
+const firstEntry = (preview) => Promise.resolve(preview?.[0]?.data).catch(() => null)
+function reloadFailedSections() {
+  for (const section of manager.sections) {
+    const preview = section.preview.value
+    if (section.hide || !preview || (section.isRSS && !section.isSchedule)) continue
+    firstEntry(preview).then(async entry => {
+      if (entry) return
+      const loaded = section.load(1, 50, section.variables, true)
+      if (await firstEntry(loaded) && section.preview.value === preview) section.preview.value = loaded
+    })
+  }
+}
+
+let awaitingLists = false
+uniqueStore(status).subscribe(value => {
+  if (!(previousStatus.value.match(/offline/i) && value === 'online')) return
+  awaitingLists = !!Helper.getUser()
+  reloadFailedSections()
+})
+if (Helper.getUser()) {
+  uniqueStore(Helper.getClient().userLists).subscribe(async value => {
+    const lists = await Promise.resolve(value).catch(() => null)
+    if (!awaitingLists || !lists?.data) return
+    awaitingLists = false
+    reloadFailedSections()
+  })
 }
 
 // force update RSS feed when the user adjusts a series in the FileManager.

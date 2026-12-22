@@ -51,47 +51,29 @@ export default new class AnimeResolver {
     }
 
     // remove - :
-    const specialMatch = modified.match(/[-:]/g)
-    if (specialMatch) {
-      modified = modified.replace(/[-:]/g, '').replace(/[ ]{2,}/, ' ')
-      titles.add(modified)
-    }
+    const hasPunctuation = /[-:]/.test(modified)
+    /** @param {string} value */
+    const removePunctuation = value => hasPunctuation ? value.replace(/[-:]/g, '').replace(/ {2,}/, ' ') : value
+    if (hasPunctuation) titles.add(removePunctuation(modified))
 
     // remove (TV)
     const tvMatch = modified.match(/\(tv\)/i)
     if (tvMatch) {
       modified = modified.replace(/\(tv\)/i, '')
-      titles.add(modified)
+      titles.add(removePunctuation(modified))
     }
 
-    // Remove (Movie)
-    const movieMatch = modified.match(/\(movie\)/i) || modified.match(/movie/i)
-    if (movieMatch) {
-      modified = modified.replace(/\(movie\)/i, '').replace(/movie/i, '')
-      titles.add(modified)
+    // Remove parenthesized and standalone media tags
+    for (const tag of ['movie', 'ova', 'oav', 'ona']) {
+      const parenthesizedTag = new RegExp(String.raw`\(${tag}\)`, 'i')
+      const standaloneTag = new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}_])${tag}(?![\p{L}\p{M}\p{N}_])`, 'iu')
+      const stripped = modified.replace(parenthesizedTag, '').replace(standaloneTag, '')
+      if (stripped !== modified) {
+        modified = stripped
+        titles.add(removePunctuation(modified))
+      }
     }
-
-    // Remove (OVA)
-    const ovaMatch = modified.match(/\(ova\)/i) || modified.match(/ova/i)
-    if (ovaMatch) {
-      modified = modified.replace(/\(ova\)/i, '').replace(/ova/i, '')
-      titles.add(modified)
-    }
-
-    // Remove (OAV)
-    const oavMatch = modified.match(/\(oav\)/i) || modified.match(/oav/i)
-    if (oavMatch) {
-      modified = modified.replace(/\(oav\)/i, '').replace(/oav/i, '')
-      titles.add(modified)
-    }
-
-    // Remove (ONA)
-    const onaMatch = modified.match(/\(ona\)/i) || modified.match(/ona/i)
-    if (onaMatch) {
-      modified = modified.replace(/\(ona\)/i, '').replace(/ona/i, '')
-      titles.add(modified)
-    }
-
+    modified = removePunctuation(modified)
     // Remove Episode Titles identified by -
     const splitMatch = title.match(/\s+-\s+/)
     if (splitMatch) {
@@ -107,7 +89,7 @@ export default new class AnimeResolver {
     }
 
     // Remove numbers with spaces
-    const numbersMatch = modified.match(/\s?\d{2,}(?:\s?\d{2,})*\s?/g, '')
+    const numbersMatch = modified.match(/\s?\d{2,}(?:\s?\d{2,})*\s?/g)
     if (numbersMatch) {
       modified = modified.replace(/\s?\d{2,}(?:\s?\d{2,})*\s?/g, '')
       titles.add(modified)
@@ -188,9 +170,11 @@ export default new class AnimeResolver {
     if (missingTitles?.length > 0) debug(`Missing ${missingTitles?.length} titles as they were not found in the media cache, titles: ${missingTitles?.map(obj => `${obj.title} (year: ${obj.year ?? 'N/A'}, isAdult: ${obj.isAdult})`).join(', ')}`)
     if (errorRetry) return
     for (const chunk of chunks(missingTitles, 55)) {
-      // single title has a complexity of 8.1, al limits complexity to 500, so this can be at most 62, undercut it to ~~60~~ 55, al pagination is 50, but at most we'll do 30 titles since isAdult duplicates each title
+      // The old compound query used about 8.1 complexity points per candidate under AniList's 500-point cap. We capped the group at 55, including adult variants, to leave room under that limit.
+      // Each title search now uses one request and one quota unit. The group shares a cached result, and metadata for matched IDs is fetched in pages of up to 50.
       let search
       try {
+        // TODO: Less pain and suffering...
         search = await anilistClient.alSearchCompound(chunk)
       } catch (error) {
         if (status.value.match(/offline/i)) {

@@ -32,10 +32,12 @@
   import { baseFontSize } from '@/modules/util.js'
   import { settings } from '@/modules/settings.js'
   import { click } from '@/modules/lib/click.js'
+  import { Play } from 'lucide-svelte'
 
   export let playbackPaused = true
   export let active = false
   export let shelved = false
+  export let playbackReady = false
 
   let padding = '2rem'
   const tmppadding = padding
@@ -61,7 +63,13 @@
   let bounceId = 1
   let bouncing = false
   let peekActive = false
+  let readyId = 1
+  let readyPeek = false
+  let readyAlert = false
+  let readyPending = false
+  let readyTimeout = null
   let idleTimeout = null
+  let lastActivity = 0
   let shelveTimeout = null
   let shelvingTime = 0
   let lastEdgeEnterUnshelve = 0
@@ -276,8 +284,11 @@
     shelved = false
     bouncing = false
     bounceId++
+    readyPeek = false
+    readyId++
     clearTimeout(shelveTimeout)
     clearTimeout(idleTimeout)
+    idleTimeout = null
   }
   function manualShelve() {
     if (!active || !playbackPaused) return
@@ -290,7 +301,7 @@
     hovered = true
     const now = Date.now()
     if (shelved && settings.value.autoHideMiniplayer && (!shelvingTime || (now - shelvingTime > 400))) {
-      if (peekActive) cancelBounce()
+      if (peekActive || readyPeek) cancelBounce()
       unshelve()
       lastEdgeEnterUnshelve = now
     }
@@ -353,12 +364,33 @@
   }
 
   function resetIdleBounce() {
-    clearTimeout(idleTimeout)
+    lastActivity = Date.now()
+    if (!shelved) {
+      clearTimeout(idleTimeout)
+      idleTimeout = null
+      return
+    }
+    if (!idleTimeout) idleTimeout = setTimeout(checkIdle, 15_000)
+  }
+  function checkIdle() {
+    idleTimeout = null
     if (!shelved) return
-    idleTimeout = setTimeout(() => {
-      if (!shelved || hovered) return
-      triggerBounce()
-    }, 15_000)
+    const remaining = 15_000 - (Date.now() - lastActivity)
+    if (remaining > 0) idleTimeout = setTimeout(checkIdle, remaining)
+    else if (!hovered && !readyPeek) triggerBounce()
+  }
+  function triggerReady() {
+    if (peekActive) cancelBounce()
+    const _readyId = ++readyId
+    readyPeek = true
+    setTimeout(() => {
+      if (readyId === _readyId) readyAlert = true
+    }, 220)
+    setTimeout(() => {
+      if (readyId !== _readyId) return
+      readyPeek = false
+      resetIdleBounce()
+    }, 2_250)
   }
   function triggerBounce() {
     const _bounceId = ++bounceId
@@ -376,6 +408,8 @@
     bounceId++
     bouncing = false
     peekActive = false
+    readyId++
+    readyPeek = false
     container.style.transform = `translateX(${(new DOMMatrix(window.getComputedStyle(container).transform)).m41}px)`
     requestAnimationFrame(() => (container.style.transform = ''))
     resetIdleBounce()
@@ -409,7 +443,24 @@
     document.removeEventListener('keydown', onGlobalActivity)
     clearTimeout(shelveTimeout)
     clearTimeout(idleTimeout)
+    clearTimeout(readyTimeout)
   })
+  // When shelved, remember pending readiness and peek once playback actually becomes ready.
+  // readyPending is deliberately assigned here and only read back on later reactive reruns.
+  /* eslint-disable no-useless-assignment -- state persists across reactive reruns */
+  $: {
+    clearTimeout(readyTimeout)
+    if (!shelved) {
+      readyAlert = false
+    } else if (!playbackReady) {
+      readyAlert = false
+      readyPending = true
+    } else if (readyPending) {
+      readyPending = false
+      readyTimeout = setTimeout(triggerReady, 1_000)
+    }
+  }
+  /* eslint-enable no-useless-assignment */
 </script>
 
 <div
@@ -423,6 +474,7 @@
   class:miniplayer-border={!shelved}
   class:player-page={playerPage}
   class:bouncing
+  class:ready-peek={readyPeek}
   style:--left={left}
   style:--top={top}
   style:--height={height}
@@ -449,6 +501,7 @@
       class:shelf-tab-right={!shelveTabLeft}
       class:shelf-tab-visible={shelved}
       class:shelf-tab-ghost={!shelved}
+      class:shelf-tab-ready={shelved && readyAlert}
       class:shelf-pointer-left={((shelved && !shelveTabLeft) || (!shelved && shelveTabLeft)) && playbackPaused}
       class:shelf-pointer-right={((shelved && shelveTabLeft) || (!shelved && !shelveTabLeft)) && playbackPaused}
       role='button'
@@ -458,6 +511,7 @@
       use:click|stopPropagation={handleShelfTap}
       on:keydown={event => event.key === 'Enter' && handleShelfTap()}>
       <div class='shelf-grip d-flex flex-column align-items-center justify-content-center pointer-events-none'/>
+      <div class='shelf-ready-icon position-absolute d-flex pointer-events-none'><Play size='1.6rem' fill='currentColor' /></div>
     </div>
   {/if}
   <div class='resize resize-{$position ? ($position.match(/top/i) ? `b` : `t`) + ($position.match(/left/i) ? `r` : `l`) : `tl`}' class:d-none={!resize || !active || shelved} use:resizable/>
@@ -576,6 +630,30 @@
     70%  { transform: translateX(calc(-100% + 17px)); }
     100% { transform: translateX(calc(-100% - 4px)); }
   }
+  .miniplayer-container.shelved-right.ready-peek {
+    animation: ready-peek-right 2.2s ease-in-out forwards;
+  }
+  .miniplayer-container.shelved-left.ready-peek {
+    animation: ready-peek-left 2.2s ease-in-out forwards;
+  }
+  @keyframes ready-peek-right {
+    0%   { transform: translateX(calc(100% - 3px)); }
+    13%  { transform: translateX(calc(68% - 8px)); }
+    19%  { transform: translateX(calc(68% + 3px)); }
+    24%  { transform: translateX(68%); }
+    78%  { transform: translateX(68%); }
+    83%  { transform: translateX(calc(68% - 5px)); }
+    100% { transform: translateX(calc(100% - 3px)); }
+  }
+  @keyframes ready-peek-left {
+    0%   { transform: translateX(calc(-100% - 4px)); }
+    13%  { transform: translateX(calc(-68% + 8px)); }
+    19%  { transform: translateX(calc(-68% - 3px)); }
+    24%  { transform: translateX(-68%); }
+    78%  { transform: translateX(-68%); }
+    83%  { transform: translateX(calc(-68% + 5px)); }
+    100% { transform: translateX(calc(-100% - 4px)); }
+  }
   .shelf-tab {
     background: var(--dark-color-light);
     transition: opacity 0.15s ease 0.35s;
@@ -619,6 +697,22 @@
     height: 7px;
     opacity: 0.4;
   }
+  .shelf-ready-icon {
+    color: var(--white-color);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .shelf-tab-ready .shelf-grip {
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .shelf-tab-ready .shelf-ready-icon {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
   .shelf-tab-ghost {
     top: 3.5rem !important;
     bottom: 5.5rem !important;
@@ -631,7 +725,7 @@
   .shelf-pointer-left {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cfilter id='s'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='1' flood-color='black' flood-opacity='0.7'/%3E%3C/filter%3E%3Cg filter='url(%23s)'%3E%3Cline x1='17' y1='2' x2='17' y2='18' stroke='white' stroke-width='1.5' stroke-linecap='square'/%3E%3Cline x1='5' y1='10' x2='13' y2='10' stroke='white' stroke-width='1.5' stroke-linecap='square'/%3E%3Cpolygon points='4,10 9,6 9,14' fill='white'/%3E%3C/g%3E%3C/svg%3E") 10 10, w-resize;
   }
-  @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  @media (min-resolution: 192dpi) {
     .shelf-pointer-right {
       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 20 20'%3E%3Cfilter id='s'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='1' flood-color='black' flood-opacity='0.7'/%3E%3C/filter%3E%3Cg filter='url(%23s)'%3E%3Cline x1='3' y1='2' x2='3' y2='18' stroke='white' stroke-width='1.5' stroke-linecap='square'/%3E%3Cline x1='7' y1='10' x2='15' y2='10' stroke='white' stroke-width='1.5' stroke-linecap='square'/%3E%3Cpolygon points='16,10 11,6 11,14' fill='white'/%3E%3C/g%3E%3C/svg%3E") 5 5, e-resize;
     }

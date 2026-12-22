@@ -113,6 +113,8 @@ export default class Helper {
   static async entry(media, variables) {
     let res
     const isRepeating = media?.mediaListEntry?.status === 'REPEATING'
+    // reset progress for series if we start a new rewatch.
+    if (media && variables.status === 'REPEATING' && !isRepeating) resetAnimeProgress(media.id)
     if (!variables.token) {
       res = await this.getClient().entry(variables)
       if (res?.data?.SaveMediaListEntry) {
@@ -130,8 +132,6 @@ export default class Helper {
         res = await malClient.entry(variables)
       }
     }
-    // reset progress for series if we start a new rewatch.
-    if (media && variables.status === 'REPEATING' && !isRepeating) resetAnimeProgress(media.id)
     return res
   }
 
@@ -154,6 +154,7 @@ export default class Helper {
     // check if values exist
     if (filemedia.media && this.isAuthorized()) {
       const { media, failed } = filemedia
+      await this.getClient().userLists.value?.catch(() => {})
       const cachedMedia = await cache.requestMedia(media?.id)
       debug(`Checking entry for ${cachedMedia?.title?.userPreferred}`)
 

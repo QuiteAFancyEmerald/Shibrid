@@ -1,7 +1,14 @@
-import { join } from 'path'
-import { mkdir, readFile, writeFile, unlink, access, readdir } from 'fs/promises'
+import { join, dirname } from 'path'
+import { mkdir, readFile, writeFile, unlink, rmdir, access, opendir, stat } from 'fs/promises'
 import parseTorrent from 'parse-torrent'
 import bencode from 'bencode'
+
+/** @type {RegExp} Cache entries are always named by their info hash, anything else in the folder is ignored. */
+const KEY_RX = /^[a-f0-9]{40}$/i
+/** @type {number} */
+const MAX_ENTRY_SIZE = 64 * 1024 * 1024
+/** @type {number} */
+const MAX_ENTRIES = 10_000
 
 /** Converts custom torrent fields between expected values and bencode-safe values. */
 const codecs = {
@@ -54,16 +61,19 @@ export default class Cache {
    * @returns {Promise<Object|null>} Decoded stored object or null if not found/error.
    */
   async get(key) {
-    if (!key) return null
+    if (!key || !KEY_RX.test(key)) return null
     try {
-      const data = await readFile(join(await this.cacheFolder, key))
+      const path = join(await this.cacheFolder, key)
+      const stats = await stat(path)
+      if (!stats.isFile() || stats.size > MAX_ENTRY_SIZE) return null
+      const data = await readFile(path)
       if (!data.length) return null
       const parsed = await parseTorrent(data)
       const customFields = {}
       for (const [key, value] of Object.entries(bencode.decode(data))) {
         if (!(key in parsed)) customFields[key] = codecs[key]?.decode ? codecs[key].decode(value) : value
       }
-      const { announce, urlList, ...safeParsed } = { ...parsed, ...customFields }
+      const { urlList, ...safeParsed } = { ...parsed, ...customFields }
       return safeParsed
     } catch {
       return null
@@ -110,6 +120,18 @@ export default class Cache {
   }
 
   /**
+   * Deletes the folders of removed torrent files, keeping any folder that is not empty.
+   * @param {string[]} files Paths of the removed files, relative to the torrent path.
+   * @param {string} path The torrent path, which is never deleted.
+   * @returns {Promise<void>}
+   */
+  async deleteFolders(files, path) {
+    for (const file of files) {
+      for (let folder = dirname(file); folder !== dirname(folder); folder = dirname(folder)) await rmdir(join(path, folder)).catch(() => {})
+    }
+  }
+
+  /**
    * Checks if a stored entry exists by key.
    * @param {string} key The key (filename) to check.
    * @param {string|Promise<string>} [path] Optional path to override the default cache folder, typically for the WebTorrent folder.
@@ -129,27 +151,39 @@ export default class Cache {
    * @yields {Object} Each decoded stored entry.
    */
   async *entries() {
-    try {
-      for (const file of (await readdir(await this.cacheFolder, { withFileTypes: true }))) {
-        if (!file.isDirectory()) {
-          const res = await this.get(file.name)
-          if (res) yield res
-        }
-      }
-    } catch (error) {
-      console.debug(error)
+    for (const key of (await this.list()).keys) {
+      const res = await this.get(key)
+      if (res) yield res
     }
   }
 
   /**
-   * Lists all keys (filenames) in the cache folder.
-   * @returns {Promise<string[]>} Array of keys.
+   * Lists cache entry keys (info hashes) in the cache folder, up to MAX_ENTRIES.
+   * Only the top level is read and files that are not named by an info hash are skipped.
+   * Excluded keys are counted but not returned, and do not count toward the limit, so repeated scans reach later entries.
+   * @param {Set<string>} [exclude] Lowercase keys to skip, typically torrents that are already loaded.
+   * @returns {Promise<{keys: string[], skipped: number, limitReached: boolean}>} Keys, excluded entries seen, and whether more entries exist past the limit.
    */
-  async list() {
+  async list(exclude = new Set()) {
+    const keys = []
+    let skipped = 0
+    let limitReached = false
     try {
-      return (await readdir(await this.cacheFolder, { withFileTypes: true })).filter(item => !item.isDirectory()).map(({ name }) => name)
-    } catch {
-      return []
+      for await (const item of await opendir(await this.cacheFolder)) {
+        if (!item.isFile() || !KEY_RX.test(item.name)) continue
+        if (exclude.has(item.name.toLowerCase())) {
+          skipped++
+          continue
+        }
+        if (keys.length >= MAX_ENTRIES) {
+          limitReached = true
+          break
+        }
+        keys.push(item.name)
+      }
+    } catch (error) {
+      console.debug(error)
     }
+    return { keys, skipped, limitReached }
   }
 }

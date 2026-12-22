@@ -63,6 +63,7 @@
   export let playableFiles = []
   export let updateCurrent
   export let paused = true
+  export let ready = false
   export let miniplayerShelved = false
   $: updateFiles(files)
   let src = null
@@ -141,22 +142,28 @@
     cache.setEntry(caches.HISTORY, 'lastSubtitle', { ...(cache.getEntry(caches.HISTORY, 'lastSubtitle') || {}), [media?.media?.id || media?.title || media?.parseObject?.title || media?.parseObject?.file_name]: label })
   }
   function checkSubtitle() {
-    const lastSubtitle = cache.getEntry(caches.HISTORY, 'lastSubtitle')?.[`${media?.media?.id || media?.title || media?.parseObject?.title || media?.parseObject?.file_name}`]
-    if (subHeaders?.length && lastSubtitle) {
-      if (lastSubtitle === 'OFF') {
-        subs.selectCaptions(-1)
-        updateSubs()
-      } else {
-        for (const track of subHeaders) {
-          if (!track) continue
-          const trackName = trackLabel(track, subHeaders)
-          if (matchPhrase(lastSubtitle, trackName, trackName?.length > 10 ? 3 : 2, true) && track?.number) {
-            subs.selectCaptions(track.number)
-            updateSubs()
-            break
-          }
+    if (!subs?.tracksReady || !subHeaders?.length) return
+    const lastSubtitle = cache.getEntry(caches.HISTORY, 'lastSubtitle')?.[media?.media?.id || media?.title || media?.parseObject?.title || media?.parseObject?.file_name]
+    if (!lastSubtitle) return
+    let trackNumber = -1
+    if (lastSubtitle !== 'OFF') {
+      trackNumber = undefined
+      for (const track of subHeaders) {
+        if (!track) continue
+        const label = trackLabel(track, subHeaders)
+        if (label === lastSubtitle) {
+          trackNumber = track.number
+          break
+        }
+        if (trackNumber === undefined && matchPhrase(lastSubtitle, label, label.length > 10 ? 3 : 2, true)) {
+          trackNumber = track.number
         }
       }
+      if (trackNumber === undefined) return
+    }
+    if (subs.current !== trackNumber) {
+      subs.selectCaptions(trackNumber)
+      updateSubs()
     }
   }
 
@@ -171,8 +178,10 @@
     }
   })
 
-  function handleHeaders () {
+  function handleHeaders (tracksChanged = false) {
     subHeaders = subs?.headers
+    if (subHeaders && subs?.renderer) subs.renderer.timeOffset = Number(subDelay)
+    if (tracksChanged) checkSubtitle()
   }
 
   function updateFiles (files) {
@@ -189,6 +198,7 @@
       src = ''
       buffering = true
       current = null
+      ended = false
       currentTime = 0
       targetTime = 0
       if (subs) {
@@ -278,6 +288,7 @@
     } else externalPlaying = false
     if (current !== file) return
     emit('current', current) // #handleCurrent in MediaHandler TODO: Change this...
+    ended = false
     paused = true
     if (!launchExternal) {
       currentTime = 0
@@ -321,7 +332,9 @@
     if (!animeProgress) return
 
     skipNextProgress = true
-    const currentTime = Math.max(animeProgress.currentTime - 5, 0) // Load 5 seconds before
+    // Load 5 seconds before, unless the episode was finished or within 10 seconds of the end.
+    const remaining = animeProgress.safeduration ? animeProgress.safeduration - animeProgress.currentTime : Infinity
+    const currentTime = remaining <= 10 ? animeProgress.currentTime : Math.max(animeProgress.currentTime - 5, 0)
     seek(currentTime - video.currentTime)
   }
 
@@ -338,7 +351,7 @@
       video.currentTime = targetTime
     }
     if (!current?.media?.media?.id || !isValidNumber(current?.media?.episode) || current?.media?.failed || !media?.media?.id || !isValidNumber(media?.episode)) setAnimeProgress({ name: current?.media?.parseObject?.anime_title ? (current?.media?.parseObject?.anime_title + ((media?.season || current?.media?.parseObject?.anime_season ? ` S${media?.season || current?.media?.parseObject?.anime_season}` : '') + ((media?.episode || current?.media?.parseObject?.episode_number ? ` E${media?.episode || current?.media?.parseObject?.episode_number}` : '')))) : current?.name, currentTime: video.currentTime, safeduration })
-    else setAnimeProgress({ mediaId: current.media.media.id, episode: current.media.episode, currentTime: video.currentTime, safeduration })
+    else setAnimeProgress({ mediaId: current.media.media.id, idMal: current.media.media.idMal, episode: current.media.episode, currentTime: video.currentTime, safeduration })
   }
   setInterval(() => {
     if (!paused) saveAnimeProgress()
@@ -460,6 +473,9 @@
       TORRENT.launchExternal(file?.path, externalWatched).then(() => {
         externalPlaying = true
       }).catch(error => console.warn('Failed to launch external player', error))
+    } else if (ended && !video.ended) {
+      seek(-currentTime)
+      paused = false
     } else paused = !paused
     resetImmerse()
     updateSubs()
@@ -544,7 +560,7 @@
   }
   function seek (time) {
     if (externalPlayback) return
-    currentTime = currentTime + time
+    currentTime = video.currentTime + time
     targetTime = currentTime
     video.currentTime = targetTime
   }
@@ -825,6 +841,9 @@
   }
 
   let canPlay = !!src
+  // Playback is ready only when a source exists, the video can play, it is not buffering, and the external player is not in use.
+  // The Miniplayer uses this to peek out of the shelf when it becomes playable while shelved.
+  $: ready = !!src && canPlay && !buffering && !externalPlayback
   function hideBuffering () {
     canPlay = !!src
     if (bufferTimeout) {
@@ -875,10 +894,15 @@
   $: buffer = $currentStats.fileProgress * 100
 
   let currentSkippable = null
+  let autoSkipped = null
   function checkSkippableChapters () {
     const current = chapters?.findChapter(currentTime)
     currentSkippable = current ? chapters?.isChapterSkippable(current) : null
-    if (currentSkippable && $settings.playerAutoSkip) skip()
+    if (!currentSkippable) autoSkipped = null
+    else if ($settings.playerSkip && !paused && autoSkipped !== current) {
+      autoSkipped = current
+      skip()
+    }
   }
 
   let completed = false
@@ -1027,10 +1051,9 @@
     bind:this={video}
     use:pictureInPicture={{ subs, deband, container, paused }}
     use:holdSpeed={{ src, externalPlayback, miniplayer }}
-    use:thumbnails={{ current, safeduration, externalPlayback, buffer }}
+    use:thumbnails={{ current, safeduration, externalPlayback, buffer, miniplayer }}
     bind:volume={$volume.level}
     bind:duration
-    bind:currentTime
     bind:paused
     bind:ended
     bind:muted={$volume.muted}
@@ -1039,11 +1062,16 @@
     on:pause={updatew2g}
     on:pause={holdSpeed.stopHold}
     on:play={updatew2g}
-    on:seeked={updatew2g}
+    on:seeked={event => {
+      // The browser can stop just short of the real end, so a paused video with no time left is treated as ended.
+      if (paused && (safeduration - video.currentTime | 0) === 0) ended = true
+      updatew2g(event)
+    }}
     on:timeupdate={() => thumbnails.capture()}
     on:timeupdate={checkCompletion}
     on:timeupdate={checkSkippableChapters}
     on:waiting={showBuffering}
+    on:loadstart={() => (ended = false)}
     on:loadeddata={hideBuffering}
     on:pause={() => { immersed = false }}
     on:canplay={hideBuffering}
@@ -1137,12 +1165,12 @@
     {/if}
     {#if !miniplayer || !miniplayerShelved}
       <div class='d-flex align-items-center position-relative' class:mb-50={!miniplayer} style='width: 100%;' title='Play/Pause'>
-        <div class='position-absolute bufferingDisplay' style='left: 50%; margin-left: -2.5rem;'/>
+        <div class='position-absolute bufferingDisplay pointer-events-none' style='left: 50%; margin-left: -20px;'/>
         <span class='icon ctrl position-absolute rounded-10 text-white' style={externalPlayback ? `left: 5%` : `left: 15%`} title='{hasLast ? `Last` : `No Previous Episode`}' data-name='playPause' disabled={!hasLast} class:not-allowed={!hasLast} class:text-very-muted={!hasLast} use:click={playLast}>
           <SkipBack size='3rem' fill='currentColor' />
         </span>
         <span class='icon ctrl position-absolute rounded-10 text-white' data-name='playPause' style='left: 50%; margin-left: -3rem;' use:click={playPause}>
-          {#if ended}
+          {#if ended && !buffering}
             <RotateCw size='3rem' />
           {:else}
             {#if paused}
@@ -1200,7 +1228,7 @@
         class='font-size-20'
         length={safeduration}
         {buffer}
-        progress={currentTime / safeduration * 100}
+        progress={safeduration > 0 ? currentTime / safeduration * 100 : 0}
         on:seeking={handleMouseDown}
         on:seeked={handleMouseUp}
         chapters={chapters?.sanitise($chapters, safeduration) || []}
@@ -1209,7 +1237,7 @@
     </div>
     <div class='d-flex'>
       <span class='icon ctrl m-5 text-white' title='Play/Pause [Space]' data-name='playPause' use:click={playPause}>
-        {#if ended}
+        {#if ended && !buffering}
           <RotateCw size='2rem' />
         {:else}
           {#if paused}
@@ -1621,6 +1649,7 @@
   }
 
   .bufferingDisplay {
+    box-sizing: border-box;
     border: 4px solid hsla(var(--white-color-hsl), 0);
     border-top: 4px solid var(--white-color);
     border-radius: 50%;

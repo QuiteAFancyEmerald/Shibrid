@@ -165,15 +165,18 @@ settings:
 overrides:
   '@electron/universal': 3.0.4
   '@electron/rebuild>node-abi': 4.36.0
+  streamx: 2.28.0
 
 patchedDependencies:
   '@xhayper/discord-rpc@1.3.4': bf4d75980edcb02a75b239adcb24ef2d15e46bc139a2869fe0c66801237a4370
+  bittorrent-protocol@5.0.9: c0f1bc84af7a69e54ac3df9f95c8516f454780bb50218d71462b04a138f4c2df
+  bittorrent-tracker@11.2.3: 473ea2b02ea8bf1ff5dd39f5b83863a0f9ba9e839f4c7d8ebbd931d6500d302e
   fuse.js@7.5.0: 9b17f099498305416523622ee3c6ea0abb5210cd82b540a47bdf075531683de9
   lucide-svelte@0.455.0: 0609c957d625c84712d92a612c0fe92d6b06ae161e98c32f1b6b5694e5ff66ed
   rfdc: c9f93965feee0cc9f6da8f3451b078a567c0bb98da4f0c2f8b552e51a055789b
   svelte-keybinds: f0c94591da45fd53ec510b56276e74597f95557fc91757f7ddc0f4a516ef90b9
-  uint8-util@2.3.2: 3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57
-  webtorrent@3.0.21: 17076ae3a0861cfffd25979f79f31c8ae6b1dbbe9d3aa1033c734211096ee28e
+  uint8-util@2.3.3: 3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57
+  webtorrent@3.0.21: 595adae2bd309270aa52dfe37a5912651498b312560d86208fca3adce8026d74
 
 importers:
 
@@ -242,22 +245,22 @@ importers:
         version: 4.0.1
       bittorrent-tracker:
         specifier: ^11.2.3
-        version: 11.2.3(supports-color@10.2.2)
+        version: 11.2.3(patch_hash=473ea2b02ea8bf1ff5dd39f5b83863a0f9ba9e839f4c7d8ebbd931d6500d302e)(supports-color@10.2.2)
       parse-torrent:
         specifier: ^11.0.24
         version: 11.0.24
       uint8-util:
-        specifier: ^2.3.2
-        version: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+        specifier: ^2.3.3
+        version: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       webtorrent:
         specifier: ^3.0.21
-        version: 3.0.21(patch_hash=17076ae3a0861cfffd25979f79f31c8ae6b1dbbe9d3aa1033c734211096ee28e)(bare-url@2.4.3)(supports-color@10.2.2)
+        version: 3.0.21(patch_hash=595adae2bd309270aa52dfe37a5912651498b312560d86208fca3adce8026d74)(bare-url@2.4.3)(supports-color@10.2.2)
 
   common:
     dependencies:
       '@fontsource-variable/nunito':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       anitomyscript:
         specifier: github:RockinChaos/anitomyscript#42290c4b3f256893be08a4e89051f448ff5e9d00
         version: https://codeload.github.com/RockinChaos/anitomyscript/tar.gz/42290c4b3f256893be08a4e89051f448ff5e9d00
@@ -268,8 +271,8 @@ importers:
         specifier: ^4.4.2
         version: 4.4.2
       dompurify:
-        specifier: ^3.4.18
-        version: 3.4.18
+        specifier: ^3.5.1
+        version: 3.5.1
       fast-deep-equal:
         specifier: ^3.1.3
         version: 3.1.3
@@ -286,8 +289,8 @@ importers:
         specifier: 0.455.0
         version: 0.455.0(patch_hash=0609c957d625c84712d92a612c0fe92d6b06ae161e98c32f1b6b5694e5ff66ed)(svelte@4.2.20)
       marked:
-        specifier: ^18.2.1
-        version: 18.2.1
+        specifier: ^18.4.2
+        version: 18.4.2
       ms:
         specifier: ^2.1.3
         version: 2.1.3
@@ -341,8 +344,8 @@ importers:
         specifier: ^10.0.7
         version: 10.0.7
       electron:
-        specifier: 45.3.2
-        version: 45.3.2(supports-color@10.2.2)
+        specifier: 45.8.2
+        version: 45.8.2(supports-color@10.2.2)
       electron-builder:
         specifier: ^26.18.1
         version: 26.18.1(electron-builder-squirrel-windows@26.18.1)(supports-color@10.2.2)
@@ -493,8 +496,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource-variable/nunito@5.3.0':
-    resolution: {integrity: sha512-tw0ch7evIDSwoeUy+0XzocYHfbRWLeCRPJy22KgbrLjDLAbNw/fErBiil10Ssrs3Sjr55zaZrr36a975j8cBkQ==}
+  '@fontsource-variable/nunito@5.3.1':
+    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1810,8 +1813,8 @@ packages:
     resolution: {integrity: sha512-GrwoxYN+uWlzO8uhUXRl0P+kHE4GtVPfYzVLcUxPL7KNdHKj66vvlhiweIHqYYXWlw+T8iLMp42Lm67ghw4WMQ==}
     engines: {node: '>= 4'}
 
-  dompurify@3.4.18:
-    resolution: {integrity: sha512-ofe3wI/uNm68HInABYFJYqQxRw1EaKAjNdrFVKqjUY+UZurvNd2L/HuQe097s/4RivWiZyP6tT7aoT8atjfhwg==}
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   domutils@2.8.0:
     resolution: {integrity: sha512-w96Cjofp72M5IIhpjgobBimYEfoPjx1Vx0BSX9P30WBdZW2WIKU0T1Bd0kz2eNZ9ikjKgHbEyKx8BB6H1L3h3A==}
@@ -1867,8 +1870,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.3.2:
-    resolution: {integrity: sha512-bPO0MMvJCdKdPfXgd3ES8zupu+ocr6XmSuRGwyZazTiigTz8jE7rwukSkck0iomS6UZeFuCwzu0uanMD/D34uw==}
+  electron@45.8.2:
+    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -2492,6 +2495,7 @@ packages:
 
   jassub@1.8.8:
     resolution: {integrity: sha512-Vtw27Z0/hN2Tm2Qs4HAR+eONwwSD5ULo/hisPvmiaW9Ya6aFCt7esvWQSZy6nvBASbRyKmpghgeioIPqXGHA0Q==}
+    deprecated: jassub 2.x is faster and more accurate, with hardware-accelerated multi-threaded rendering, correct color space and anamorphic support, local and online fonts, TypeScript types, better documented backwards compatibility, and more features and fixes. Pre-2.0 versions are unmaintained; upgrade with `npm i jassub@latest`.
 
   jest-worker@27.5.1:
     resolution: {integrity: sha512-7vuh85V5cdDofPyxn58nrPjBktZo0u9x1g8WtjQol+jZDaE+fhN+cIvTj11GndBnMnyfrUOG1sZQxCdjKh+DKg==}
@@ -2659,8 +2663,8 @@ packages:
   make-error@1.3.6:
     resolution: {integrity: sha512-s8UhlNe7vPKomQhC1qFelMokr/Sc3AgNbso3n74mVPA5LTZwkB9NlXf4XPamLxJE8h0gh73rM94xvwRT2CVInw==}
 
-  marked@18.2.1:
-    resolution: {integrity: sha512-ii4bxCTCqqwpT86XZWgJNs+ZnAIZksmLGYMViWA7PDIXYIeNo1x6cDdX3JOip9NM/cI6p8z57FxliACboTruMA==}
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -3482,9 +3486,6 @@ packages:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
     engines: {node: '>= 0.8'}
 
-  streamx@2.26.0:
-    resolution: {integrity: sha512-VvNG1K72Po/xwJzxZFnZ++Tbrv4lwSptsbkFuzXCJAYZvCK5nnxsvXU6ajqkv7chyiI1Y0YXq2Jh8Iy8Y7NF/A==}
-
   streamx@2.28.0:
     resolution: {integrity: sha512-1Yowhzjf0ivGMrTIkY9hav5TxobO9qIVqUE41fiCGMGgc3CLlf4MY+9AHmZqBWgDTue0fY9zWjYFVyf6Diuobw==}
 
@@ -3736,8 +3737,8 @@ packages:
     engines: {node: '>=0.8.0'}
     hasBin: true
 
-  uint8-util@2.3.2:
-    resolution: {integrity: sha512-u1c0/eiT1IW+c5+ogbmE2Fu2hmtJQPkuzDmXD/4crMU4FPMjkTkFnjJ2NN/9AsZ9YWcc7yE869uc3WB8wIZEEA==}
+  uint8-util@2.3.3:
+    resolution: {integrity: sha512-WDIGddzWvJAxyb8ral7IzJy6ftm2a9vbY3JSPoYEdJSbqn+rQXPd9Xln1na55t2zSjeMxsvFtjn9ZGsAOS4y+w==}
 
   undici-types@7.18.2:
     resolution: {integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==}
@@ -4207,7 +4208,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource-variable/nunito@5.3.0': {}
+  '@fontsource-variable/nunito@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -4654,7 +4655,7 @@ snapshots:
       '@rockinchaos/ebml-iterator': https://codeload.github.com/RockinChaos/ebml-iterator/tar.gz/157dec919d7b02485ede2c6418063b40556dbc67
       fast-readable-async-iterator: 2.0.0
       pako: 3.0.3
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   '@sapphire/async-queue@1.5.5': {}
 
@@ -4693,8 +4694,8 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       err-code: 3.0.1
-      streamx: 2.26.0
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      streamx: 2.28.0
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       webrtc-polyfill: 1.2.1
     transitivePeerDependencies:
       - bare-abort-controller
@@ -4706,7 +4707,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       err-code: 3.0.1
       streamx: 2.28.0
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       webrtc-polyfill: 1.2.2
     transitivePeerDependencies:
       - bare-abort-controller
@@ -4717,8 +4718,8 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       queue-microtask: 1.2.3
-      streamx: 2.26.0
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      streamx: 2.28.0
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       ws: 8.21.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
       - bare-abort-controller
@@ -4729,7 +4730,7 @@ snapshots:
 
   '@thaunknown/thirty-two@1.0.6':
     dependencies:
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   '@tsconfig/node10@1.0.12':
     optional: true
@@ -5132,7 +5133,7 @@ snapshots:
 
   bare-stream@2.13.1(bare-events@2.8.3):
     dependencies:
-      streamx: 2.26.0
+      streamx: 2.28.0
       teex: 1.0.1
     optionalDependencies:
       bare-events: 2.8.3
@@ -5153,7 +5154,7 @@ snapshots:
 
   bencode@4.0.1:
     dependencies:
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   bep53-range@2.0.1: {}
 
@@ -5184,21 +5185,21 @@ snapshots:
 
   bittorrent-peerid@2.0.2: {}
 
-  bittorrent-protocol@5.0.9(supports-color@10.2.2):
+  bittorrent-protocol@5.0.9(patch_hash=c0f1bc84af7a69e54ac3df9f95c8516f454780bb50218d71462b04a138f4c2df)(supports-color@10.2.2):
     dependencies:
       bencode: 4.0.1
       bitfield: 5.0.1
       debug: 4.4.3(supports-color@10.2.2)
       streamx: 2.28.0
       throughput: 1.0.2
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       unordered-array-remove: 1.0.2
     transitivePeerDependencies:
       - bare-abort-controller
       - react-native-b4a
       - supports-color
 
-  bittorrent-tracker@11.2.3(supports-color@10.2.2):
+  bittorrent-tracker@11.2.3(patch_hash=473ea2b02ea8bf1ff5dd39f5b83863a0f9ba9e839f4c7d8ebbd931d6500d302e)(supports-color@10.2.2):
     dependencies:
       '@thaunknown/simple-peer': 10.1.1(supports-color@10.2.2)
       '@thaunknown/simple-websocket': 9.1.4(bufferutil@4.1.0)(supports-color@10.2.2)(utf-8-validate@6.0.6)
@@ -5218,7 +5219,7 @@ snapshots:
       run-series: 1.1.9
       socks: 2.8.9
       string2compact: 2.0.2
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       unordered-array-remove: 1.0.2
       ws: 8.21.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     optionalDependencies:
@@ -5553,7 +5554,7 @@ snapshots:
       piece-length: 2.0.1
       queue-microtask: 1.2.3
       run-parallel: 1.2.0
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   cross-dirname@0.1.0:
     optional: true
@@ -5693,7 +5694,7 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.4.18:
+  dompurify@3.5.1:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -5798,7 +5799,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.3.2(supports-color@10.2.2):
+  electron@45.8.2(supports-color@10.2.2):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.0.0(supports-color@10.2.2)
@@ -6109,7 +6110,7 @@ snapshots:
       random-access-file: 4.1.2(bare-url@2.4.3)
       run-parallel: 1.2.0
       thunky: 1.1.0
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
     transitivePeerDependencies:
       - bare-abort-controller
       - bare-buffer
@@ -6634,12 +6635,12 @@ snapshots:
     dependencies:
       '@thaunknown/thirty-two': 1.0.6
       bep53-range: 2.0.1
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   make-error@1.3.6:
     optional: true
 
-  marked@18.2.1: {}
+  marked@18.4.2: {}
 
   matcher@3.0.0:
     dependencies:
@@ -6903,8 +6904,8 @@ snapshots:
 
   p2pt@1.6.2(supports-color@10.2.2):
     dependencies:
-      bittorrent-tracker: 11.2.3(supports-color@10.2.2)
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      bittorrent-tracker: 11.2.3(patch_hash=473ea2b02ea8bf1ff5dd39f5b83863a0f9ba9e839f4c7d8ebbd931d6500d302e)(supports-color@10.2.2)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
     optionalDependencies:
       '@roamhq/wrtc': 0.9.1
     transitivePeerDependencies:
@@ -6926,7 +6927,7 @@ snapshots:
       get-stdin: 10.0.0
       magnet-uri: 7.0.10
       queue-microtask: 1.2.3
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   parseurl@1.3.3: {}
 
@@ -7478,15 +7479,6 @@ snapshots:
 
   statuses@2.0.2: {}
 
-  streamx@2.26.0:
-    dependencies:
-      events-universal: 1.0.1
-      fast-fifo: 1.3.2
-      text-decoder: 1.2.7
-    transitivePeerDependencies:
-      - bare-abort-controller
-      - react-native-b4a
-
   streamx@2.28.0:
     dependencies:
       events-universal: 1.0.1
@@ -7637,7 +7629,7 @@ snapshots:
 
   teex@1.0.1:
     dependencies:
-      streamx: 2.26.0
+      streamx: 2.28.0
     transitivePeerDependencies:
       - bare-abort-controller
       - react-native-b4a
@@ -7711,7 +7703,7 @@ snapshots:
     dependencies:
       bittorrent-dht: 11.0.12(supports-color@10.2.2)
       bittorrent-lsd: 2.0.3(supports-color@10.2.2)
-      bittorrent-tracker: 11.2.3(supports-color@10.2.2)
+      bittorrent-tracker: 11.2.3(patch_hash=473ea2b02ea8bf1ff5dd39f5b83863a0f9ba9e839f4c7d8ebbd931d6500d302e)(supports-color@10.2.2)
       debug: 4.4.3(supports-color@10.2.2)
       run-parallel: 1.2.0
     transitivePeerDependencies:
@@ -7721,7 +7713,7 @@ snapshots:
 
   torrent-piece@4.0.1:
     dependencies:
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
 
   tree-dump@1.1.0(tslib@2.8.1):
     dependencies:
@@ -7784,7 +7776,7 @@ snapshots:
   uglify-js@3.19.3:
     optional: true
 
-  uint8-util@2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57): {}
+  uint8-util@2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57): {}
 
   undici-types@7.18.2: {}
 
@@ -7828,7 +7820,7 @@ snapshots:
       bencode: 4.0.1
       bitfield: 5.0.1
       debug: 4.4.3(supports-color@10.2.2)
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
     transitivePeerDependencies:
       - supports-color
 
@@ -8000,7 +7992,7 @@ snapshots:
     dependencies:
       node-datachannel: 0.32.3
 
-  webtorrent@3.0.21(patch_hash=17076ae3a0861cfffd25979f79f31c8ae6b1dbbe9d3aa1033c734211096ee28e)(bare-url@2.4.3)(supports-color@10.2.2):
+  webtorrent@3.0.21(patch_hash=595adae2bd309270aa52dfe37a5912651498b312560d86208fca3adce8026d74)(bare-url@2.4.3)(supports-color@10.2.2):
     dependencies:
       '@silentbot1/nat-api': 0.4.9(supports-color@10.2.2)
       '@thaunknown/simple-peer': 10.1.2(supports-color@10.2.2)
@@ -8008,7 +8000,7 @@ snapshots:
       addr-to-ip-port: 2.0.0
       bitfield: 5.0.1
       bittorrent-dht: 11.0.12(supports-color@10.2.2)
-      bittorrent-protocol: 5.0.9(supports-color@10.2.2)
+      bittorrent-protocol: 5.0.9(patch_hash=c0f1bc84af7a69e54ac3df9f95c8516f454780bb50218d71462b04a138f4c2df)(supports-color@10.2.2)
       cache-chunk-store: 3.2.2
       chunk-store-iterator: 1.0.4
       cpus: 1.0.3
@@ -8037,7 +8029,7 @@ snapshots:
       throughput: 1.0.2
       torrent-discovery: 11.0.21(supports-color@10.2.2)
       torrent-piece: 4.0.1
-      uint8-util: 2.3.2(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
+      uint8-util: 2.3.3(patch_hash=3a3d8b54baae3a75396ed47adb7fff8893a0bad663add0224e69e2343c24df57)
       unordered-array-remove: 1.0.2
       ut_metadata: 5.0.1(supports-color@10.2.2)
       ut_pex: 5.0.2

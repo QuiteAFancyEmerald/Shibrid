@@ -26,7 +26,8 @@ export default class Protocol {
     donate: () => shell.openExternal('https://contribute.shiru.app/'),
     update: () => ipcMain.emit('common:quitAndInstall'),
     changelog: () => shell.openExternal('https://github.com/QuiteAFancyEmerald/Shibrid/releases'),
-    show: () => ipcMain.emit('electron:showAndFocus')
+    show: () => ipcMain.emit('electron:showAndFocus'),
+    viewupdate: () => this.window.webContents.send('common:onRequestModal', 'update_prompt')
   }
 
   protocolRx = /shiru:\/\/([a-z0-9]+)\/(.*)/i
